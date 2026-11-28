@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import { verifyToken, bearer } from './_auth.mjs';
+import { verifyPortal } from './_portal.mjs';
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
@@ -38,8 +38,8 @@ export default async (req) => {
     );
   }
 
-  // ---- everything below requires a valid admin session ----
-  if (!verifyToken(bearer(req))) {
+  // ---- everything below must come from the Shoreworks Portal (signed with PORTAL_KEY) ----
+  if (!(await verifyPortal(req))) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

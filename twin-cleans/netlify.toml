@@ -12,8 +12,13 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# Pretty URL for the admin panel
+# The gallery is managed from the Shoreworks Portal now (no admin on this site)
 [[redirects]]
   from = "/admin"
-  to = "/admin.html"
-  status = 200
+  to = "https://shoreworks-portal.netlify.app/c/twin-cleans/"
+  status = 301
+
+[[redirects]]
+  from = "/admin.html"
+  to = "https://shoreworks-portal.netlify.app/c/twin-cleans/"
+  status = 301
