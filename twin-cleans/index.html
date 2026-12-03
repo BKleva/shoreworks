@@ -581,6 +581,38 @@
   </section>
 
   <!-- BOOKING FORM -->
+  <!-- FAQ -->
+  <style>
+    .swfaq { background:#e7f2f3; color:#0c2a31; padding:clamp(3rem,7vw,5rem) clamp(1rem,4vw,2rem); }
+    .swfaq-wrap { max-width:820px; margin:0 auto; }
+    .swfaq h2 { font-family:'Poppins',system-ui,sans-serif; font-size:clamp(1.9rem,5vw,2.8rem); line-height:1.1; margin:0 0 .4rem; color:#0c2a31; }
+    .swfaq .swfaq-sub { color:#4a6067; margin:0 0 1.8rem; }
+    .swfaq-item { border-top:1px solid #d5e4e6; }
+    .swfaq-item:last-of-type { border-bottom:1px solid #d5e4e6; }
+    .swfaq-item summary { cursor:pointer; list-style:none; padding:1.05rem 2.2rem 1.05rem 0; font-weight:700; font-size:1.05rem; position:relative; }
+    .swfaq-item summary::-webkit-details-marker { display:none; }
+    .swfaq-item summary::after { content:'+'; position:absolute; right:.2rem; top:50%; transform:translateY(-50%); font-size:1.5rem; line-height:1; color:#10707c; }
+    .swfaq-item[open] summary::after { content:'\2212'; }
+    .swfaq-item summary:focus-visible { outline:2px solid #10707c; outline-offset:3px; }
+    .swfaq-a { padding:0 0 1.2rem; color:#4a6067; line-height:1.65; }
+    .swfaq-a a, .swfaq-note a { color:#10707c; }
+    .swfaq-note { margin-top:1.4rem; font-size:.88rem; color:#4a6067; }
+  </style>
+  <section class="swfaq" id="faq" aria-labelledby="faq-title">
+    <div class="swfaq-wrap">
+      <h2 id="faq-title">Frequently Asked Questions</h2>
+      <p class="swfaq-sub">Quick answers. Still have a question? Just reach out.</p>
+      <details class="swfaq-item"><summary>Do you really come to me?</summary><div class="swfaq-a">Yes. Once your booking is confirmed, we come to your home, office, marina or storage lot. Put the service address on the request form and we&rsquo;ll confirm we can get to you.</div></details>
+      <details class="swfaq-item"><summary>Do I need to provide water and power?</summary><div class="swfaq-a">No. We can bring our own water and power. Just tell us on the form what&rsquo;s available at your location.</div></details>
+      <details class="swfaq-item"><summary>How much does a detail cost?</summary><div class="swfaq-a">It depends on the vehicle, its size and condition, and the package you choose. We confirm the price with you before anything is booked.</div></details>
+      <details class="swfaq-item"><summary>What can you detail?</summary><div class="swfaq-a">Cars, trucks, SUVs, vans, motorcycles, boats, jet skis, RVs, campers, trailers and fleets. If you don&rsquo;t see your vehicle, ask us.</div></details>
+      <details class="swfaq-item"><summary>Is my appointment booked when I send the form?</summary><div class="swfaq-a">Not yet. The form is a request. One of us will text or email you to confirm the date, time and price.</div></details>
+      <details class="swfaq-item"><summary>When are you available?</summary><div class="swfaq-a">We work seven days a week. Choose a preferred date and time on the form and we&rsquo;ll confirm what&rsquo;s open.</div></details>
+      <details class="swfaq-item"><summary>Can I set up regular visits?</summary><div class="swfaq-a">Yes. Our maintenance plans cover weekly, biweekly or monthly visits. Mention it on your request.</div></details>
+      <p class="swfaq-note">Results depend on each vehicle&rsquo;s condition, and we can&rsquo;t guarantee every stain, scratch or odor will come out. See our <a href="/legal.html">Terms, Disclaimers &amp; Privacy</a>.</p>
+    </div>
+  </section>
+
   <section id="book" class="booking">
     <div class="wrap">
       <div class="section-head center">
@@ -862,5 +894,6 @@
   });
 </script>
 
+<script src="/cookie-notice.js" defer data-bg="#0c2a31" data-fg="#ffffff" data-accent="#1b8f9c" data-accent-fg="#ffffff"></script>
 </body>
 </html>
