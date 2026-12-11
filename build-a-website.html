@@ -234,37 +234,49 @@ footer p{font-size:12px;color:#888}
 .pf-toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Wax, Packs & Throwbacks inventory */
-.pf-wpt{background:#FBF6EA;color:#111}
-.wpt-top{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#0B1730;border-bottom:3px solid #F5C518}
-.wpt-logo{font:800 12px/1 'Geist',sans-serif;letter-spacing:.06em;color:#F5C518}
-.wpt-logo b{color:#E8501C}
-.wpt-cart{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#111;background:#F5C518;border:1.5px solid #111;border-radius:6px;padding:4px 8px}
-.wpt-cart b{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#E8501C;color:#fff;font-size:10px;padding:0 4px;transition:transform .2s}
-.wpt-cart b.bump{transform:scale(1.35)}
-.wpt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px 6px}
-.wpt-title{width:100%;font:800 15px/1 'Geist',sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.wpt-title span{color:#E8501C}
-.wpt-search{flex:1 1 140px;min-width:0;height:28px;border:1.5px solid #111;border-radius:6px;padding:0 9px;font:500 11.5px 'Geist',sans-serif;background:#fff;color:#111}
-.wpt-search:focus{outline:2px solid #F5C518;outline-offset:1px}
-.wpt-chips{display:flex;gap:4px;flex-wrap:wrap}
-.wpt-chips button,.ct-chips button{height:26px;padding:0 9px;border:1.5px solid #111;border-radius:5px;background:#fff;font:700 10px/1 'Geist',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;color:#111}
-.wpt-chips button.on{background:#0B1730;color:#F5C518;border-color:#0B1730}
-.wpt-stock{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;cursor:pointer;margin-left:auto}
-.wpt-stock input{accent-color:#E8501C}
-.wpt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:4px 12px 14px;align-items:start}
-.wpt-card{position:relative;background:#fff;border:1.5px solid #111;border-radius:7px;box-shadow:3px 3px 0 #111;padding:6px;display:flex;flex-direction:column;gap:4px;transition:transform .15s,box-shadow .15s}
-.wpt-card:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #111}
-.wpt-card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;border-radius:4px;background:#fff}
-.wpt-card.sold img{opacity:.45;filter:grayscale(.6)}
-.wpt-name{font-size:10px;font-weight:600;line-height:1.25;height:2.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.wpt-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.wpt-price{font-size:12px;font-weight:800;color:#E8501C}
-.wpt-add{height:22px;padding:0 8px;border:1.5px solid #111;border-radius:5px;background:#F5C518;font:800 9.5px/1 'Geist',sans-serif;text-transform:uppercase;cursor:pointer;color:#111}
-.wpt-add:active{transform:translate(1px,1px)}
-.wpt-add:disabled{background:#e9e4d8;color:#777;border-color:#bbb;cursor:not-allowed}
-.wpt-badge{position:absolute;top:9px;left:9px;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#1F9D55;color:#fff}
-.wpt-card.sold .wpt-badge{background:#555}
-.wpt-empty{grid-column:1/-1;text-align:center;font-size:12px;color:#555;padding:24px 0}
+.pf-holo{background:#07090e;color:#e9eef7}
+.ho-top{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#0b0e15;border-bottom:1px solid rgba(255,255,255,.08)}
+.ho-logo{display:flex;align-items:center;gap:8px;font:800 12.5px/1 'Geist',sans-serif;letter-spacing:-.01em;color:#fff}
+.ho-mark{position:relative;width:18px;height:16px;flex:0 0 auto}
+.ho-mark i{position:absolute;top:1px;width:9px;height:13px;border:1px solid rgba(255,255,255,.55);border-radius:1.5px}
+.ho-mark i:nth-child(1){left:1px;background:#111;transform:rotate(-16deg)}
+.ho-mark i:nth-child(2){left:8px;background:#3b7bff;transform:rotate(16deg)}
+.ho-mark i:nth-child(3){left:4.5px;top:2px;background:#f4f7fc;border-color:#9fb4d6}
+.ho-cart{display:flex;align-items:center;gap:6px;font:700 10px/1 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.28);padding:6px 9px}
+.ho-cart b{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;background:#3b7bff;color:#fff;font-size:10px;padding:0 4px;transition:transform .2s}
+.ho-cart b.bump{transform:scale(1.35)}
+.ho-bar{padding:12px 12px 8px}
+.ho-eyebrow{font:700 8.5px/1 'Geist',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8a93a6;margin-bottom:6px}
+.ho-title{font:800 19px/1.05 'Geist',sans-serif;letter-spacing:-.035em;color:#fff}
+.ho-stack{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:9px;padding:8px 10px;background:rgba(59,123,255,.08);border:1px solid rgba(59,123,255,.28)}
+.ho-meter{display:flex;gap:3px}
+.ho-meter i{width:12px;height:5px;background:rgba(255,255,255,.14);transition:background .2s}
+.ho-meter i.on{background:#3b7bff;box-shadow:0 0 8px rgba(59,123,255,.6)}
+.ho-meter i.on.x3{background:#9fd0ff}
+.ho-hint{flex:1 1 160px;margin:0;font-size:10.5px;line-height:1.35;color:#b9c2d3}
+.ho-hint b{color:#fff}
+.ho-clear{border:0;background:none;padding:0;color:#8fb3ff;font:600 10px 'Geist',sans-serif;text-decoration:underline;cursor:pointer}
+.ho-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:4px 12px 14px;align-items:start}
+.ho-card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(var(--rgb),.14),#0d1118 60%);border:1px solid rgba(var(--rgb),.38);transition:transform .15s,border-color .15s}
+.ho-card:hover{transform:translateY(-2px);border-color:rgba(var(--rgb),.7)}
+.ho-card img{width:100%;height:auto;aspect-ratio:320/258;object-fit:cover;display:block}
+.ho-badge{position:absolute;top:-7px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 8px/1 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:9px;background:#ffd23f;color:#111;z-index:1}
+.ho-badge--blue{background:#3b7bff;color:#fff}
+.ho-body{display:flex;flex-direction:column;gap:3px;padding:7px 9px 9px}
+.ho-name{font:700 12.5px/1.15 'Geist',sans-serif;color:#fff}
+.ho-tag{font:700 8px/1.2 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ho-price{font:800 16px/1.1 'Geist',sans-serif;letter-spacing:-.02em;color:#fff;margin-top:2px}
+.ho-list{list-style:none;margin:2px 0 0;padding:0;font-size:9.5px;line-height:1.45;color:#b9c2d3}
+.ho-list li{position:relative;padding-left:10px}
+.ho-list li::before{content:"";position:absolute;left:1px;top:.55em;width:4px;height:4px;background:var(--c);transform:rotate(45deg)}
+.ho-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.ho-ent{font-size:9.5px;color:#8a93a6}
+.ho-ent b{color:#fff}
+.ho-add{height:24px;padding:0 11px;border:0;background:#3b7bff;color:#fff;font:800 9.5px/1 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.ho-add:hover{background:#5a93ff}
+.ho-add:active{transform:translateY(1px)}
+.ho-add:focus-visible{outline:2px solid #9fd0ff;outline-offset:2px}
+.ho-add:disabled{background:#2a3242;color:#7d879a;cursor:not-allowed}
 
 /* Twin Cleans contact form */
 .pf-twin{background:#EAF4F4;color:#0F2A2E}
@@ -360,7 +372,6 @@ footer p{font-size:12px;color:#888}
 @media(max-width:600px){
   .pf-screen{height:410px}
   .pf-tab{padding:8px 11px 9px;font-size:11px}
-  .wpt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bk-times{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bk-svcs{grid-template-columns:1fr}
   .bk-days{gap:3px}
@@ -903,7 +914,7 @@ main em{font-style:normal}
       <li class="mo-pc__step">
         <h3>Holo Warehouse</h3>
         <p>A custom online shop for mystery Pokémon card tins: a 3D walk-in intro, four tin tiers drawn in live 3D, a cart built for Square checkout, a giveaway with free entry, drop reminders with confirmation emails and an 18+ age check.<br><a class="pc-visit" href="https://www.holowarehousecards.shop/" target="_blank" rel="noopener">Visit site <i class="ti ti-external-link" aria-hidden="true"></i><span class="sr-only">: Holo Warehouse (opens in a new tab)</span></a></p>
-        <figure class="mo-pc__visual"><img src="build-a-website-assets/work/holo-warehouse.jpg" srcset="build-a-website-assets/work/holo-warehouse-640.jpg 640w, build-a-website-assets/work/holo-warehouse.jpg 1256w" sizes="(max-width: 640px) 100vw, 540px" alt="The Holo Warehouse shop: Pick your tier, with Starter, Collector, Elite and Grail tins in 3D and their prices" width="1256" height="838" loading="lazy"></figure>
+        <figure class="mo-pc__visual"><img src="build-a-website-assets/work/holo-warehouse.jpg" srcset="build-a-website-assets/work/holo-warehouse-640.jpg 640w, build-a-website-assets/work/holo-warehouse.jpg 1256w" sizes="(max-width: 640px) 100vw, 540px" alt="The Holo Warehouse home page: Crack the tin. Chase the holo., beside a 3D tin opening with three card packs rising out" width="1256" height="838" loading="lazy"></figure>
       </li>
       <li class="mo-pc__step">
         <h3>Thomas Lacovara &amp; Associates</h3>
@@ -949,7 +960,7 @@ main em{font-style:normal}
       <h2 class="section-title" id="demos-h">Try our work, <em>right here.</em></h2>
       <p class="demo-sub">Click through working pieces of real client builds: shop an inventory, send a request, book an appointment and search a directory.</p>
       <ul class="demo-list">
-        <li><i class="ti ti-building-store" aria-hidden="true"></i><span><b>Inventory catalog</b>Wax, Packs &amp; Throwbacks: search, filter and add boxes to a cart.</span></li>
+        <li><i class="ti ti-building-store" aria-hidden="true"></i><span><b>Inventory catalog</b>Holo Warehouse: pick a tier, add tins to the cart and watch giveaway entries stack.</span></li>
         <li><i class="ti ti-forms" aria-hidden="true"></i><span><b>Contact form</b>Twin Cleans: pick a package and send a booking request.</span></li>
         <li><i class="ti ti-calendar-event" aria-hidden="true"></i><span><b>Booking portal</b>Bookings by Shore Works: choose a day, a time and a service.</span></li>
         <li><i class="ti ti-map-search" aria-hidden="true"></i><span><b>Business directory</b>Shore Works Catalog: search local South Jersey businesses.</span></li>
@@ -958,41 +969,31 @@ main em{font-style:normal}
     <div class="demo-frame">
       <div class="hero-browser-frame pf" id="pf">
         <div class="pf-tabs" role="tablist" aria-label="Live demos of client builds">
-          <button class="pf-tab" type="button" role="tab" id="pf-t-wpt" aria-controls="pf-p-wpt" data-pf="wpt"><span class="pf-tab-dot" style="--c:#F5C518"></span>Inventory</button>
+          <button class="pf-tab" type="button" role="tab" id="pf-t-holo" aria-controls="pf-p-holo" data-pf="holo"><span class="pf-tab-dot" style="--c:#3b7bff"></span>Inventory</button>
           <button class="pf-tab" type="button" role="tab" id="pf-t-twin" aria-controls="pf-p-twin" data-pf="twin"><span class="pf-tab-dot" style="--c:#2bb3ba"></span>Contact form</button>
           <button class="pf-tab" type="button" role="tab" id="pf-t-book" aria-controls="pf-p-book" data-pf="book"><span class="pf-tab-dot" style="--c:#F1ECE2"></span>Booking portal</button>
           <button class="pf-tab" type="button" role="tab" id="pf-t-cat" aria-controls="pf-p-cat" data-pf="cat"><span class="pf-tab-dot" style="--c:#4BB8B8"></span>Directory</button>
         </div>
         <div class="hbf-chrome">
           <div class="hbf-dots"><span class="hbf-dot"></span><span class="hbf-dot"></span><span class="hbf-dot"></span></div>
-          <div class="hbf-bar"><span class="hbf-lock">🔒</span><span class="hbf-url" id="pf-url">waxpacksandthrowbacks.com</span></div>
-          <a class="pf-open" id="pf-open" href="https://waxpacksandthrowbacks.com/" target="_blank" rel="noopener"><span class="pf-open-l">Live site</span> <i class="ti ti-external-link" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+          <div class="hbf-bar"><span class="hbf-lock">🔒</span><span class="hbf-url" id="pf-url">holowarehousecards.shop</span></div>
+          <a class="pf-open" id="pf-open" href="https://www.holowarehousecards.shop/" target="_blank" rel="noopener"><span class="pf-open-l">Live site</span> <i class="ti ti-external-link" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
         </div>
         <div class="hbf-screen pf-screen">
 
-          <div class="pf-panel pf-wpt" id="pf-p-wpt" role="tabpanel" aria-labelledby="pf-t-wpt" data-pf="wpt">
-            <div class="wpt-top"><span class="wpt-logo">WAX, PACKS <b>&amp;</b> THROWBACKS</span><span class="wpt-cart"><i class="ti ti-shopping-cart" aria-hidden="true"></i>Cart <b aria-live="polite">0</b></span></div>
+          <div class="pf-panel pf-holo" id="pf-p-holo" role="tabpanel" aria-labelledby="pf-t-holo" data-pf="holo">
+            <div class="ho-top"><span class="ho-logo"><span class="ho-mark" aria-hidden="true"><i></i><i></i><i></i></span>Holo Warehouse</span><span class="ho-cart"><i class="ti ti-shopping-cart" aria-hidden="true"></i>Cart <b aria-live="polite">0</b></span></div>
             <div class="pf-scroll">
-              <div class="wpt-bar">
-                <div class="wpt-title">Shop <span>inventory</span></div>
-                <input class="wpt-search" type="search" placeholder="Search boxes" aria-label="Search inventory">
-                <label class="wpt-stock"><input type="checkbox"> In stock</label>
-                <div class="wpt-chips"><button type="button" class="on" data-c="all" aria-pressed="true">All</button><button type="button" data-c="Baseball" aria-pressed="false">Baseball</button><button type="button" data-c="Football" aria-pressed="false">Football</button><button type="button" data-c="Basketball" aria-pressed="false">Basketball</button></div>
+              <div class="ho-bar">
+                <div class="ho-eyebrow">The tins</div>
+                <div class="ho-title">Pick your tier.</div>
+                <div class="ho-stack"><span class="ho-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="ho-hint" aria-live="polite"><b>0</b> giveaway entries. Stack 3+ tins for 2&times;, 5+ for 3&times;.</p><button class="ho-clear" type="button" hidden>Empty cart</button></div>
               </div>
-              <div class="wpt-grid">
-            <article class="wpt-card" data-cat="Football" data-stock="1" data-name="2025 nfl topps signature class hobby box"><span class="wpt-badge">In stock</span><img src="build-a-website-assets/portfolio-demo/wpt-2.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025 NFL Topps Signature Class Hobby Box</div><div class="wpt-row"><span class="wpt-price">$450</span><button class="wpt-add" type="button">Add</button></div></article>
-            <article class="wpt-card" data-cat="Basketball" data-stock="1" data-name="2025/2026 nba topps signature hobby box"><span class="wpt-badge">In stock</span><img src="build-a-website-assets/portfolio-demo/wpt-6.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025/2026 NBA Topps Signature Hobby Box</div><div class="wpt-row"><span class="wpt-price">$525</span><button class="wpt-add" type="button">Add</button></div></article>
-            <article class="wpt-card" data-cat="Baseball" data-stock="1" data-name="2026 topps series 2 jumbo box"><span class="wpt-badge">In stock</span><img src="build-a-website-assets/portfolio-demo/wpt-8.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2026 Topps Series 2 Jumbo Box</div><div class="wpt-row"><span class="wpt-price">$330</span><button class="wpt-add" type="button">Add</button></div></article>
-            <article class="wpt-card" data-cat="Basketball" data-stock="1" data-name="2025/2025 topps nba hoops hobby box"><span class="wpt-badge">In stock</span><img src="build-a-website-assets/portfolio-demo/wpt-5.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025/2025 Topps NBA Hoops Hobby Box</div><div class="wpt-row"><span class="wpt-price">$300</span><button class="wpt-add" type="button">Add</button></div></article>
-            <article class="wpt-card" data-cat="Baseball" data-stock="1" data-name="2025 mlb topps stadium club value box"><span class="wpt-badge">In stock</span><img src="build-a-website-assets/portfolio-demo/wpt-0.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025 MLB Topps Stadium Club Value Box</div><div class="wpt-row"><span class="wpt-price">$30</span><button class="wpt-add" type="button">Add</button></div></article>
-            <article class="wpt-card sold" data-cat="Football" data-stock="0" data-name="2025 nfl topps finest hobby box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-1.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025 NFL Topps Finest Hobby Box</div><div class="wpt-row"><span class="wpt-price">$775</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Basketball" data-stock="0" data-name="2025/2026 nba bowman jumbo box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-3.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025/2026 NBA Bowman Jumbo Box</div><div class="wpt-row"><span class="wpt-price">$760</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Basketball" data-stock="0" data-name="2025/2026 nba bowman hobby box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-4.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2025/2026 NBA Bowman Hobby Box</div><div class="wpt-row"><span class="wpt-price">$430</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Baseball" data-stock="0" data-name="2026 topps mlb complete set"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-7.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2026 Topps MLB Complete Set</div><div class="wpt-row"><span class="wpt-price">$60</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Baseball" data-stock="0" data-name="2026 topps series 2 value box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-9.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2026 Topps Series 2 Value Box</div><div class="wpt-row"><span class="wpt-price">$30</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Baseball" data-stock="0" data-name="2026 topps series 2 hobby box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-10.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2026 Topps Series 2 Hobby Box</div><div class="wpt-row"><span class="wpt-price">$150</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-            <article class="wpt-card sold" data-cat="Baseball" data-stock="0" data-name="2026 topps series 1 value box"><span class="wpt-badge">Sold out</span><img src="build-a-website-assets/portfolio-demo/wpt-11.jpg" alt="" width="240" height="240" loading="lazy"><div class="wpt-name">2026 Topps Series 1 Value Box</div><div class="wpt-row"><span class="wpt-price">$30</span><button class="wpt-add" type="button" disabled>Sold out</button></div></article>
-                <p class="wpt-empty" hidden>No boxes match that search.</p>
+              <div class="ho-grid">
+            <article class="ho-card" data-t="starter" data-p="39.99" data-e="1" style="--c:#ff8a3d;--rgb:255,138,61"><img src="build-a-website-assets/portfolio-demo/holo-starter.jpg" alt="" width="320" height="258" loading="lazy"><div class="ho-body"><div class="ho-name">Starter Tin</div><div class="ho-tag">The starter rip</div><div class="ho-price">$39.99</div><ul class="ho-list"><li>2 mystery packs</li><li>Guaranteed raw premium hit</li></ul><div class="ho-row"><span class="ho-ent"><b>1</b> giveaway entry</span><button class="ho-add" type="button">Add<span class="sr-only"> Starter Tin</span></button></div></div></article>
+            <article class="ho-card" data-t="collector" data-p="89.99" data-e="3" style="--c:#4fc3ff;--rgb:79,195,255"><img src="build-a-website-assets/portfolio-demo/holo-collector.jpg" alt="" width="320" height="258" loading="lazy"><div class="ho-body"><div class="ho-name">Collector Tin</div><div class="ho-tag">Ultra premium upgrade</div><div class="ho-price">$89.99</div><ul class="ho-list"><li>3 mystery packs</li><li>1 ultra premium pack</li><li>Guaranteed raw ultra hit</li></ul><div class="ho-row"><span class="ho-ent"><b>3</b> giveaway entries</span><button class="ho-add" type="button">Add<span class="sr-only"> Collector Tin</span></button></div></div></article>
+            <article class="ho-card" data-t="elite" data-p="199.99" data-e="8" style="--c:#ffd23f;--rgb:255,210,63"><span class="ho-badge">Most popular</span><img src="build-a-website-assets/portfolio-demo/holo-elite.jpg" alt="" width="320" height="258" loading="lazy"><div class="ho-body"><div class="ho-name">Elite Tin</div><div class="ho-tag">The mega premium chase</div><div class="ho-price">$199.99</div><ul class="ho-list"><li>2 mystery packs</li><li>2 mega premium packs</li><li>2 guaranteed raw elite hits</li></ul><div class="ho-row"><span class="ho-ent"><b>8</b> giveaway entries</span><button class="ho-add" type="button">Add<span class="sr-only"> Elite Tin</span></button></div></div></article>
+            <article class="ho-card" data-t="grail" data-p="349.99" data-e="20" style="--c:#e6ebf2;--rgb:230,235,242"><span class="ho-badge ho-badge--blue">Limited run</span><img src="build-a-website-assets/portfolio-demo/holo-grail.jpg" alt="" width="320" height="258" loading="lazy"><div class="ho-body"><div class="ho-name">Grail Tin</div><div class="ho-tag">Built for the chase</div><div class="ho-price">$349.99</div><ul class="ho-list"><li>4 mystery packs</li><li>2 mega premium packs</li><li>Guaranteed raw chase hit</li><li>+1 mystery hit card</li></ul><div class="ho-row"><span class="ho-ent"><b>20</b> giveaway entries</span><button class="ho-add" type="button">Add<span class="sr-only"> Grail Tin</span></button></div></div></article>
               </div>
             </div>
             <div class="pf-toast" role="status"></div>
@@ -1238,7 +1239,7 @@ main em{font-style:normal}
   var tabs = [].slice.call(pf.querySelectorAll('.pf-tab')), panels = [].slice.call(pf.querySelectorAll('.pf-panel'));
   var url = document.getElementById('pf-url'), open = document.getElementById('pf-open');
   var meta = {
-    wpt: ['waxpacksandthrowbacks.com', 'https://waxpacksandthrowbacks.com/'],
+    holo: ['holowarehousecards.shop', 'https://www.holowarehousecards.shop/'],
     twin: ['twincleans.com', 'https://www.twincleans.com/'],
     book: ['anthonylamainabookings.netlify.app', 'https://anthonylamainabookings.netlify.app/'],
     cat: ['shoreworksnj.com', '/']
@@ -1264,35 +1265,42 @@ main em{font-style:normal}
   });
   panels.forEach(function(p){ ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(function(ev){ p.addEventListener(ev, stopAuto, { passive: true }); }); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if (visible) runAuto(); else pauseAuto(); }, { threshold: .4 }).observe(pf);
-  show('wpt');
+  show('holo');
 
   function toast(panel, text){
     var t = panel.querySelector('.pf-toast'); t.textContent = text; t.classList.add('show');
     clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 1600);
   }
 
-  // Wax, Packs & Throwbacks: search, sport filter, in-stock toggle, add to cart
+  // Holo Warehouse: add tins to the cart; giveaway entries stack (3+ tins 2x, 5+ tins 3x), as on the real shop
   (function(){
-    var p = pf.querySelector('.pf-wpt'), q = p.querySelector('.wpt-search'), stock = p.querySelector('.wpt-stock input');
-    var cards = [].slice.call(p.querySelectorAll('.wpt-card')), chips = [].slice.call(p.querySelectorAll('.wpt-chips button'));
-    var empty = p.querySelector('.wpt-empty'), count = p.querySelector('.wpt-cart b'), cat = 'all', n = 0;
-    function filter(){
-      var term = q.value.trim().toLowerCase(), shown = 0;
-      cards.forEach(function(c){
-        var ok = (cat === 'all' || c.dataset.cat === cat) && (!stock.checked || c.dataset.stock === '1') && (!term || c.dataset.name.indexOf(term) > -1);
-        c.hidden = !ok; if (ok) shown++;
-      });
-      empty.hidden = shown > 0;
+    var p = pf.querySelector('.pf-holo'), count = p.querySelector('.ho-cart b'), hint = p.querySelector('.ho-hint');
+    var meter = [].slice.call(p.querySelectorAll('.ho-meter i')), clear = p.querySelector('.ho-clear');
+    var cards = [].slice.call(p.querySelectorAll('.ho-card')), qty = {}, MAX = 10;
+    function money(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function render(){
+      var tins = 0, base = 0, sub = 0;
+      cards.forEach(function(c){ var q = qty[c.dataset.t] || 0; tins += q; base += q * +c.dataset.e; sub += q * +c.dataset.p; c.querySelector('.ho-add').disabled = q >= MAX; });
+      var mult = tins >= 5 ? 3 : tins >= 3 ? 2 : 1, entries = base * mult;
+      count.textContent = tins;
+      meter.forEach(function(m, i){ m.classList.toggle('on', i < tins); m.classList.toggle('x3', tins >= 5); });
+      var msg = !tins ? 'Stack 3+ tins for 2&times;, 5+ for 3&times;.'
+        : mult === 3 ? '3&times; stack bonus unlocked. ' + money(sub) + ' in your cart.'
+        : mult === 2 ? '2&times; stack bonus. Add ' + (5 - tins) + ' more for 3&times;.'
+        : 'Add ' + (3 - tins) + ' more for 2&times; entries.';
+      hint.innerHTML = '<b>' + entries + '</b> giveaway entr' + (entries === 1 ? 'y' : 'ies') + '. ' + msg;
+      clear.hidden = !tins;
+      return entries;
     }
-    q.addEventListener('input', filter); stock.addEventListener('change', filter);
-    chips.forEach(function(b){ b.addEventListener('click', function(){ cat = b.dataset.c; chips.forEach(function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); filter(); }); });
     cards.forEach(function(c){
-      var btn = c.querySelector('.wpt-add'); if (btn.disabled) return;
-      btn.addEventListener('click', function(){
-        n++; count.textContent = n; count.classList.add('bump'); setTimeout(function(){ count.classList.remove('bump'); }, 200);
-        toast(p, 'Added to cart: ' + c.querySelector('.wpt-name').textContent);
+      c.querySelector('.ho-add').addEventListener('click', function(){
+        var k = c.dataset.t; qty[k] = Math.min(MAX, (qty[k] || 0) + 1);
+        var e = render();
+        count.classList.add('bump'); setTimeout(function(){ count.classList.remove('bump'); }, 200);
+        toast(p, 'Added ' + c.querySelector('.ho-name').textContent + ': ' + e + ' entr' + (e === 1 ? 'y' : 'ies') + ' total');
       });
     });
+    clear.addEventListener('click', function(){ qty = {}; render(); toast(p, 'Cart emptied'); });
   })();
 
   // Twin Cleans: package picker and a validated request form (demo, nothing is sent)
