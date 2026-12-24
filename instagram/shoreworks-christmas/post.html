@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><title>Shoreworks Christmas post</title>
+<style>
+@font-face{font-family:PF;src:url(fonts/playfair-display-latin-400-normal.woff2)}
+@font-face{font-family:PF;font-style:italic;src:url(fonts/playfair-display-latin-400-italic.woff2)}
+@font-face{font-family:Geist;font-weight:100 900;src:url(fonts/geist-latin-wght-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;background:#0B2E41;color:#fff}
+canvas{position:absolute;inset:0;width:1080px;height:1350px}
+.logo{position:absolute;left:0;top:0;font:400 172px/1 PF;white-space:nowrap;letter-spacing:0}
+.logo em{color:#4BB8B8}.logo .o{color:transparent;margin:0 6px 0 7px}
+.greet{position:absolute;font:600 104px/1 Geist;letter-spacing:-.045em;white-space:nowrap}
+.greet i{display:inline-block;width:5px;height:.8em;background:#4BB8B8;margin-left:9px;vertical-align:-.06em}
+.url{position:absolute;font:600 30px/1 Geist;color:#0D3D54;letter-spacing:-.01em}
+</style>
+<canvas id="bg" width="2160" height="2700"></canvas>
+<div class="logo">Shore<em>w<span class="o">o</span>rks</em></div>
+<div class="greet">Merry Christmas<i></i></div>
+<div class="url">shoreworksnj.com</div>
+<canvas id="fg" width="2160" height="2700"></canvas>
+<script>
+// Same square grid as the build-a-website hero: 80 x 100 cells, 1px gutters.
+const N=13.5,COLS=80,ROWS=100;
+let seed=24;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ctx=id=>{const c=document.getElementById(id).getContext('2d');c.scale(2,2);return c};
+const cell=(c,x,y,f,a=1)=>{c.globalAlpha=a;c.fillStyle=f;c.fillRect(x*N+1,y*N+1,N-2,N-2);c.globalAlpha=1};
+const HAT=[
+".....RRR....",
+"...RRRRRR...",
+"..RRRRRRRR..",
+".RRRdRRRRR..",
+".RRd.RRRRRR.",
+".Rd.RRRRRRR.",
+"WWW.RRRRRRRR",
+"WWWdRRRRRRRR",
+"WWwWWWWWWWWW",
+"...WWWWWWWWW",
+"...wWWwWWWwW"];
+const NOSE=[
+"..RRR..",
+".RRRRR.",
+"RRhhRRR",
+"RRhRRRR",
+"RRRRRRd",
+".RRRRd.",
+"..ddd.."];
+const ANT=[
+"S..S.......S..S",
+"S..S..S.S..S..S",
+"SS.S..S.S..S.SS",
+".SSS.SS.SS.SSS.",
+"...SSS...SSS...",
+"....SS...SS....",
+".....SS.SS....."];
+const P={R:'#D8362F',d:'#A32528',h:'#FFB7A6',W:'#F7F3EA',w:'#D9D5CB',S:'#E2CCA0'};
+const art=(c,a,x,y)=>a.forEach((r,j)=>[...r].forEach((k,i)=>{if(P[k]){cell(c,x+i,y+j,'#0B2E41');c.fillStyle='#0B2E41';c.fillRect((x+i)*N,(y+j)*N,N,N);cell(c,x+i,y+j,P[k])}}));
+document.fonts.load('172px PF').then(()=>Promise.all([document.fonts.load('italic 172px PF'),document.fonts.load('600 104px Geist')])).then(()=>{
+  const L=document.querySelector('.logo'),o=L.querySelector('.o');
+  const NX=51,NY=48;                       // nose cell position; wordmark is shifted so its "o" lands here
+  const m=document.createElement('canvas').getContext('2d');
+  m.font='italic 172px PF';const g=m.measureText('o');
+  const r=o.getBoundingClientRect(),inkX=r.left+(g.actualBoundingBoxRight-g.actualBoundingBoxLeft)/2;
+  const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:0';L.append(probe);
+  const base=probe.getBoundingClientRect().bottom;probe.remove();
+  const dx=(NX+3.5)*N-inkX,dy=(NY+7)*N-base;
+  L.style.left=dx+'px';L.style.top=dy+'px';
+  const left=L.getBoundingClientRect().left+10;
+  const G=document.querySelector('.greet');G.style.left=left-4+'px';G.style.top='815px';
+  const U=document.querySelector('.url');U.style.left=left+'px';U.style.top='1286px';
+  const b=ctx('bg'),f=ctx('fg');
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const n=rnd();
+    cell(b,x,y,n>.93?'#4BB8B8':'#fff',n>.93?.09+rnd()*.09:.014+n*.035)}
+  // the hero's wandering colour trails, frozen mid-stroke
+  const trail=(pts,col)=>{const I={};const T=70;for(let s=0;s<=T;s++){const t=s/T,u=1-t,
+      px=u*u*pts[0]+2*u*t*pts[2]+t*t*pts[4],py=u*u*pts[1]+2*u*t*pts[3]+t*t*pts[5];
+      for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const d=Math.hypot(i,j);if(d>2.5)continue;
+        const k=Math.round(px+i)+','+Math.round(py+j);I[k]=Math.max(I[k]||0,Math.pow(t,1.8)*(1-d/2.9))}}
+    for(const k in I){const[x,y]=k.split(',').map(Number);cell(b,x,y,col,I[k]*.85)}};
+  trail([84,2,62,3,49,15],'#296EC4');
+  trail([-4,26,4,10,20,10],'#4BB8B8');
+  trail([84,84,76,70,66,76],'#E2CCA0');
+  // red light thrown by the nose
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=Math.hypot(x-NX-3,y-NY-3);
+    if(d<15)cell(b,x,y,'#E0382F',Math.pow(1-d/15,1.6)*.6*(.75+rnd()*.35))}
+  // snowfall, then a drift along the bottom
+  for(let i=0;i<75;i++){const x=Math.floor(rnd()*COLS),y=Math.floor(rnd()*86);if(x>4&&x<76&&y>33&&y<69)continue;cell(b,x,y,'#F7F3EA',.22+rnd()*.5)}
+  for(let x=0;x<COLS;x++){const h=Math.round(10+2.6*Math.sin(x*.085+.4)+1.3*Math.sin(x*.21+2));
+    for(let y=ROWS-h;y<ROWS;y++){const e=y-(ROWS-h);{b.fillStyle='#DDDCD5';b.fillRect(x*N,y*N,N,N)}cell(b,x,y,'#F7F3EA',1)}}
+  art(f,ANT,NX-4,NY-7);art(f,NOSE,NX,NY);
+  const sx=Math.round(left/N);art(f,HAT,sx-5,NY-14);
+  document.body.dataset.ready=1;
+});
+</script>
