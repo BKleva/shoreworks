@@ -8,13 +8,13 @@ body{width:1080px;height:1350px;position:relative;overflow:hidden;background:#0B
 canvas{position:absolute;inset:0;width:1080px;height:1350px}
 .logo{position:absolute;left:0;top:0;font:400 172px/1 PF;white-space:nowrap;letter-spacing:0}
 .logo em{color:#4BB8B8}.logo .o{color:transparent;margin:0 6px 0 7px}
-.greet{position:absolute;font:600 104px/1 Geist;letter-spacing:-.045em;white-space:nowrap}
-.greet i{display:inline-block;width:5px;height:.8em;background:#4BB8B8;margin-left:9px;vertical-align:-.06em}
+.greet{position:absolute;font:600 100px/1.08 Geist;letter-spacing:-.045em;white-space:nowrap}
+.greet em{font-style:normal;color:#4BB8B8}.greet i{display:inline-block;width:5px;height:.8em;background:#4BB8B8;margin-left:9px;vertical-align:-.06em}
 .url{position:absolute;font:600 30px/1 Geist;color:#0D3D54;letter-spacing:-.01em}
 </style>
 <canvas id="bg" width="2160" height="2700"></canvas>
 <div class="logo">Shore<em>w<span class="o">o</span>rks</em></div>
-<div class="greet">Merry Christmas<i></i></div>
+<div class="greet">Wishing everyone<br>a merry <em>Christmas</em><br>from<i></i></div>
 <div class="url">shoreworksnj.com</div>
 <canvas id="fg" width="2160" height="2700"></canvas>
 <script>
@@ -55,7 +55,7 @@ const P={R:'#D8362F',d:'#A32528',h:'#FFB7A6',W:'#F7F3EA',w:'#D9D5CB',S:'#E2CCA0'
 const art=(c,a,x,y)=>a.forEach((r,j)=>[...r].forEach((k,i)=>{if(P[k]){cell(c,x+i,y+j,'#0B2E41');c.fillStyle='#0B2E41';c.fillRect((x+i)*N,(y+j)*N,N,N);cell(c,x+i,y+j,P[k])}}));
 document.fonts.load('172px PF').then(()=>Promise.all([document.fonts.load('italic 172px PF'),document.fonts.load('600 104px Geist')])).then(()=>{
   const L=document.querySelector('.logo'),o=L.querySelector('.o');
-  const NX=51,NY=48;                       // nose cell position; wordmark is shifted so its "o" lands here
+  const NX=51,NY=63;                       // nose cell position; wordmark is shifted so its "o" lands here
   const m=document.createElement('canvas').getContext('2d');
   m.font='italic 172px PF';const g=m.measureText('o');
   const r=o.getBoundingClientRect(),inkX=r.left+(g.actualBoundingBoxRight-g.actualBoundingBoxLeft)/2;
@@ -64,7 +64,7 @@ document.fonts.load('172px PF').then(()=>Promise.all([document.fonts.load('itali
   const dx=(NX+3.5)*N-inkX,dy=(NY+7)*N-base;
   L.style.left=dx+'px';L.style.top=dy+'px';
   const left=L.getBoundingClientRect().left+10;
-  const G=document.querySelector('.greet');G.style.left=left-4+'px';G.style.top='815px';
+  const G=document.querySelector('.greet');G.style.left=left-4+'px';G.style.top='285px';
   const U=document.querySelector('.url');U.style.left=left+'px';U.style.top='1286px';
   const b=ctx('bg'),f=ctx('fg');
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const n=rnd();
@@ -82,7 +82,7 @@ document.fonts.load('172px PF').then(()=>Promise.all([document.fonts.load('itali
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=Math.hypot(x-NX-3,y-NY-3);
     if(d<15)cell(b,x,y,'#E0382F',Math.pow(1-d/15,1.6)*.6*(.75+rnd()*.35))}
   // snowfall, then a drift along the bottom
-  for(let i=0;i<75;i++){const x=Math.floor(rnd()*COLS),y=Math.floor(rnd()*86);if(x>4&&x<76&&y>33&&y<69)continue;cell(b,x,y,'#F7F3EA',.22+rnd()*.5)}
+  for(let i=0;i<75;i++){const x=Math.floor(rnd()*COLS),y=Math.floor(rnd()*86);if(x>4&&x<76&&y>19&&y<72)continue;cell(b,x,y,'#F7F3EA',.22+rnd()*.5)}
   for(let x=0;x<COLS;x++){const h=Math.round(10+2.6*Math.sin(x*.085+.4)+1.3*Math.sin(x*.21+2));
     for(let y=ROWS-h;y<ROWS;y++){const e=y-(ROWS-h);{b.fillStyle='#DDDCD5';b.fillRect(x*N,y*N,N,N)}cell(b,x,y,'#F7F3EA',1)}}
   art(f,ANT,NX-4,NY-7);art(f,NOSE,NX,NY);
