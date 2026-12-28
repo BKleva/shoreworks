@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Shoreworks ad: built to be found</title>
+<style>
+@font-face{font-family:PF;src:url(../shoreworks-christmas/fonts/playfair-display-latin-400-normal.woff2)}
+@font-face{font-family:PF;font-style:italic;src:url(../shoreworks-christmas/fonts/playfair-display-latin-400-italic.woff2)}
+@font-face{font-family:Geist;font-weight:100 900;src:url(../shoreworks-christmas/fonts/geist-latin-wght-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;background:#0B2E41;color:#fff;font-family:Geist}
+canvas{position:absolute;inset:0;width:1080px;height:1350px}
+body>div{position:absolute;left:88px;white-space:nowrap}
+em{color:#4BB8B8}
+.logo{top:84px;font:400 74px/1 PF}
+.head{top:352px;font-weight:600;font-size:141px;line-height:1.03;letter-spacing:-.05em;margin-left:-6px}
+.head em{font-style:normal}
+.head i{display:inline-block;width:7px;height:.8em;background:#4BB8B8;margin-left:12px;vertical-align:-.07em}
+.sub{top:836px;font-weight:500;font-size:56px;line-height:1.25;letter-spacing:-.025em}
+.btn{top:1040px;height:118px;padding:0 58px;border-radius:99px;background:#4BB8B8;color:#062C3D;font-weight:600;font-size:46px;line-height:116px;letter-spacing:-.02em}
+.url{top:1226px;font-weight:500;font-size:31px;color:rgba(255,255,255,.8)}
+</style>
+<canvas id="bg" width="2160" height="2700"></canvas>
+<div class="logo">Shore<em>works</em></div>
+<div class="head">Modern<br>websites built<br>to <em>be found</em><i></i></div>
+<div class="sub">Elite design.<br>A fraction of the cost.</div>
+<div class="btn">Start your project</div>
+<div class="url">shoreworksnj.com</div>
+<canvas id="fg" width="2160" height="2700"></canvas>
+<script>
+// Same square grid as the build-a-website hero: 80 x 100 cells, 1px gutters.
+const N=13.5,COLS=80,ROWS=100;
+let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ctx=id=>{const c=document.getElementById(id).getContext('2d');c.scale(2,2);return c};
+const cell=(c,x,y,f,a=1)=>{c.globalAlpha=a;c.fillStyle=f;c.fillRect(x*N+1,y*N+1,N-2,N-2);c.globalAlpha=1};
+const b=ctx('bg'),f=ctx('fg');
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const n=rnd();
+  cell(b,x,y,n>.93?'#4BB8B8':'#fff',n>.93?.09+rnd()*.09:.014+n*.035)}
+const trail=(p,col,R=3.4)=>{const I={};for(let s=0;s<=120;s++){const t=s/120,u=1-t,
+  px=u*u*p[0]+2*u*t*p[2]+t*t*p[4],py=u*u*p[1]+2*u*t*p[3]+t*t*p[5];
+  for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const d=Math.hypot(i,j);if(d>R)continue;
+    const k=Math.round(px+i)+','+Math.round(py+j);I[k]=Math.max(I[k]||0,Math.pow(t,1.6)*(1-d/(R+.4)))}}
+  for(const k in I){const[x,y]=k.split(',').map(Number);cell(b,x,y,col,I[k]*.92)}};
+trail([44,-4,58,20,75,9],'#296EC4');
+trail([86,34,78,20,59,27],'#4BB8B8');
+trail([86,98,78,94,66,80],'#E2CCA0');
+// pixel pointer, about to click
+const CUR=["K...........","KK..........","KWK.........","KWWK........","KWWWK.......","KWWWWK......","KWWWWWK.....","KWWWWWWK....","KWWWWWWWK...","KWWWWWWWWK..","KWWWWWKKKKK.","KWWKWWK.....","KWK.KWWK....","KK..KWWK....","K....KWWK...","......KK...."];
+CUR.forEach((r,j)=>[...r].forEach((k,i)=>{if(k=='.')return;const x=41+i,y=81+j;
+  f.fillStyle='#062C3D';f.fillRect(x*N,y*N,N,N);if(k=='W')cell(f,x,y,'#F7F3EA')}));
+Promise.all([document.fonts.load('74px PF'),document.fonts.load('italic 74px PF'),document.fonts.load('600 141px Geist')]).then(()=>document.body.dataset.ready=1);
+</script>
