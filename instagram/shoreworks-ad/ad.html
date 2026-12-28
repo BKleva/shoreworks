@@ -13,15 +13,15 @@ em{color:#4BB8B8}
 .head em{font-style:normal}
 .head i{display:inline-block;width:7px;height:.8em;background:#4BB8B8;margin-left:12px;vertical-align:-.07em}
 .sub{top:836px;font-weight:500;font-size:56px;line-height:1.25;letter-spacing:-.025em}
-.btn{top:1040px;height:118px;padding:0 58px;border-radius:99px;background:#4BB8B8;color:#062C3D;font-weight:600;font-size:46px;line-height:116px;letter-spacing:-.02em}
-.url{top:1226px;font-weight:500;font-size:31px;color:rgba(255,255,255,.8)}
+.btn{top:1040px;height:118px;padding:0 78px;border-radius:99px;background:#4BB8B8;color:#062C3D;font-weight:600;font-size:46px;line-height:116px;letter-spacing:-.02em}
+.url{top:1226px;font-weight:500;font-size:30px;color:rgba(255,255,255,.8)}
 </style>
 <canvas id="bg" width="2160" height="2700"></canvas>
 <div class="logo">Shore<em>works</em></div>
 <div class="head">Modern<br>websites built<br>to <em>be found</em><i></i></div>
 <div class="sub">Elite design.<br>A fraction of the cost.</div>
 <div class="btn">Start your project</div>
-<div class="url">shoreworksnj.com</div>
+<div class="url">shoreworksnj.com/build-a-website</div>
 <canvas id="fg" width="2160" height="2700"></canvas>
 <script>
 // Same square grid as the build-a-website hero: 80 x 100 cells, 1px gutters.
@@ -42,7 +42,7 @@ trail([86,34,78,20,59,27],'#4BB8B8');
 trail([86,98,78,94,66,80],'#E2CCA0');
 // pixel pointer, about to click
 const CUR=["K...........","KK..........","KWK.........","KWWK........","KWWWK.......","KWWWWK......","KWWWWWK.....","KWWWWWWK....","KWWWWWWWK...","KWWWWWWWWK..","KWWWWWKKKKK.","KWWKWWK.....","KWK.KWWK....","KK..KWWK....","K....KWWK...","......KK...."];
-CUR.forEach((r,j)=>[...r].forEach((k,i)=>{if(k=='.')return;const x=41+i,y=81+j;
+CUR.forEach((r,j)=>[...r].forEach((k,i)=>{if(k=='.')return;const x=44+i,y=81+j;
   f.fillStyle='#062C3D';f.fillRect(x*N,y*N,N,N);if(k=='W')cell(f,x,y,'#F7F3EA')}));
 Promise.all([document.fonts.load('74px PF'),document.fonts.load('italic 74px PF'),document.fonts.load('600 141px Geist')]).then(()=>document.body.dataset.ready=1);
 </script>
