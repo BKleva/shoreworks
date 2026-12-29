@@ -14,7 +14,7 @@ const SUPABASE_URL = 'https://gjhkjtmnpckcpnnnqtbx.supabase.co';
 // Public key, the same one the site itself ships. It can only read active listings.
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqaGtqdG1ucGNrY3Bubm5xdGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc2OTMsImV4cCI6MjA5NTU3MzY5M30.iukNPG3C1hvY6WeLrXta898i5OVNN50A48BbfWej4v8';
 // "plan" is only used to break ties in favour of Spotlight businesses. The page labels those picks and says so in the fine print.
-const COLUMNS = '*'; // so new columns work without a change here; only the fields describe() picks are used
+const COLUMNS = 'id,bname,county,town,cat,plan,status,phone,website,description,hours,tagline,highlights,doordash,ubereats,toast,address,service,order_url,appointment_url,reserve_url,member_url,extra_locations,search_tags,linked_to,locations'; // public columns only
 const MAX_QUERY = 300;
 const DAILY_LIMIT = Number(process.env.RECOMMEND_DAILY_LIMIT) || 150;
 

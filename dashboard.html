@@ -426,7 +426,7 @@ async function searchListings() {
   btn.disabled = true; btn.textContent = 'Searching…';
 
   const [{ data, error }, { data: myReqs }] = await Promise.all([
-    sb.from('listings').select('id,bname,town,county,service,owner_id').ilike('bname', `%${q}%`).limit(8),
+    sb.from('listings').select('id,bname,town,county,service,claimed').ilike('bname', `%${q}%`).limit(8),
     sb.from('ownership_requests').select('listing_id,status').eq('user_id', currentUser.id)
   ]);
 
@@ -441,8 +441,8 @@ async function searchListings() {
   (myReqs || []).forEach(r => { reqMap[r.listing_id] = r.status; });
 
   results.innerHTML = data.map(l => {
-    const isOwn = l.owner_id === currentUser?.id;
-    const isTaken = l.owner_id && l.owner_id !== currentUser?.id;
+    const isOwn = ownedListing?.id === l.id;
+    const isTaken = l.claimed;
     const reqStatus = reqMap[l.id];
     let btnHtml;
     if (isOwn) {
@@ -455,7 +455,7 @@ async function searchListings() {
       btnHtml = `<button class="claim-btn taken">Already claimed</button>`;
     } else {
       const label = reqStatus === 'denied' ? 'Re-request Ownership' : 'Request Ownership';
-      btnHtml = `<button class="claim-btn" onclick="showRequestForm(${l.id},'${esc(l.bname).replace(/'/g,"\\'")}')"><i class="ti ti-send"></i> ${label}</button>`;
+      btnHtml = `<button class="claim-btn" data-name="${esc(l.bname)}" onclick="showRequestForm(${Number(l.id)}, this.dataset.name)"><i class="ti ti-send"></i> ${label}</button>`;
     }
     return `<div class="result-item">
       <div>
@@ -525,16 +525,18 @@ async function init() {
   document.getElementById('signout-btn').style.display = '';
 
   // Check if user has a claimed listing
-  const { data: listings, error } = await sb.from('listings').select('*').eq('owner_id', currentUser.id).limit(1);
+  const { data: listings, error } = await sb.rpc('my_listings'); // only ever returns the signed-in person's own
 
   hide('loading-view');
   show('main-view');
 
-  if (!error && listings?.length) {
+  if (error) {
+    document.getElementById('dash-sub').textContent = 'We couldn’t load your listing just now. Please refresh the page.';
+  } else if (listings?.length) {
     ownedListing = listings[0];
     show('claimed-section');
     fillEditForm(ownedListing);
-    document.getElementById('dash-sub').textContent = ownedListing.status === 'pending' ? `${ownedListing.bname} is waiting for our review. You can edit it in the meantime.` : `Managing: ${ownedListing.bname}`;
+    document.getElementById('dash-sub').textContent = ownedListing.status === 'pending' ? `${ownedListing.bname} is waiting for our review. You can edit it in the meantime.` : ownedListing.status !== 'active' ? `${ownedListing.bname} isn’t showing in the catalog. Email ben@shoreworksnj.com if you have a question.` : `Managing: ${ownedListing.bname}`;
   } else {
     show('claim-section');
     document.getElementById('dash-sub').textContent = 'Claim your Shore Works listing to start managing it.';

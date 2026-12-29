@@ -1106,10 +1106,27 @@ let db = [];
 // ============================================================
 // DATABASE — Supabase
 // ============================================================
+// Only these columns are public; submitters' names and account ids can't be read by visitors
+const PUBLIC_COLS = 'id,bname,county,town,cat,plan,email,phone,website,description,hours,status,tagline,photos,highlights,doordash,ubereats,toast,logo,instagram,facebook,address,service,order_url,appointment_url,tiktok,locations,linked_to,member_url,extra_locations,multi_loc,reserve_url,search_tags';
+
+// Listing text comes from business owners, so markup is stripped and links must be real web links before anything is drawn
+const LINK_KEYS = new Set(['logo', 'website', 'instagram', 'facebook', 'tiktok', 'order_url', 'appointment_url', 'reserve_url', 'member_url', 'doordash', 'ubereats', 'toast', 'photos', 'image', 'img', 'url']);
+function safeListing(v, key) {
+  if (Array.isArray(v)) return v.map(x => safeListing(x, key));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safeListing(x, k)]));
+  if (typeof v !== 'string') return v;
+  if (LINK_KEYS.has(key)) {
+    const u = OwnerTools.link(v);
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
+    return /^https?:\/\//i.test(u) ? u.replace(/[<>"'`\s]/g, encodeURIComponent) : '';
+  }
+  return v.replace(/</g, '‹').replace(/>/g, '›').replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”');
+}
+
 async function loadDB() {
-  const { data, error } = await sb.from('listings').select('*').eq('status', 'active').order('id', { ascending: true });
+  const { data, error } = await sb.from('listings').select(PUBLIC_COLS).eq('status', 'active').order('id', { ascending: true });
   if (error) { console.warn('loadDB:', error.message); return; }
-  db = data || [];
+  db = (data || []).map(e => safeListing(e));
 }
 
 // ============================================================
@@ -1953,9 +1970,6 @@ async function submitSu() {
   let logo = '', tags = '';
   try { [logo, tags] = await Promise.all([suLogo.upload(session.access_token), prepareKeywords()]); }
   catch (e) { return stop(e.message); }
-  // Listings have their own appointments link once the database has that column; until then it uses the Order / Book spot
-  const appt = document.getElementById('su-appturl').value.trim(), order = document.getElementById('su-orderurl').value.trim();
-  const hasAppt = db.some(e => 'appointment_url' in e);
   const entry = {
     id:          Date.now(),
     bname:       document.getElementById('su-bname').value.trim(),
@@ -1973,8 +1987,8 @@ async function submitSu() {
     instagram:   document.getElementById('su-instagram').value.trim(),
     facebook:    document.getElementById('su-facebook').value.trim(),
     tiktok:      document.getElementById('su-tiktok').value.trim(),
-    order_url:   order || (hasAppt ? '' : appt),
-    ...(hasAppt ? { appointment_url: appt } : {}),
+    order_url:   document.getElementById('su-orderurl').value.trim(),
+    appointment_url: document.getElementById('su-appturl').value.trim(),
     reserve_url: document.getElementById('su-reserveurl').value.trim(),
     member_url:  document.getElementById('su-memberurl').value.trim(),
     doordash:    document.getElementById('su-doordash').value.trim(),
@@ -1989,17 +2003,15 @@ async function submitSu() {
     submitted:   new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
   };
   for (const k of ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'appointment_url', 'reserve_url', 'member_url', 'doordash', 'ubereats', 'toast']) if (entry[k]) entry[k] = OwnerTools.link(entry[k]);
-  // Tie the listing to the signed-in account, so its owner can edit it from My Listing
-  const save = row => sb.from('listings').insert([row]).select().single();
-  let { data, error } = await save({ ...entry, owner_id: session?.user?.id || null });
-  if (error && error.code === '42501') ({ data, error } = await save(entry)); // database rules don't allow setting the owner here
+  // The database only accepts a listing tied to the signed-in account, waiting for review
+  const { error } = await sb.from('listings').insert([{ ...entry, owner_id: session.user.id }]);
   btn.innerHTML = '<i class="ti ti-check"></i> Submit listing';
   btn.style.pointerEvents = '';
   if (error) {
-    document.getElementById('rv-alert').innerHTML = `<p style="color:#C03030;font-size:12px;margin-top:8px"><i class="ti ti-alert-circle"></i> Submission failed: ${error.message}</p>`;
+    document.getElementById('rv-alert').innerHTML = `<p style="color:#C03030;font-size:12px;margin-top:8px"><i class="ti ti-alert-circle"></i> Submission failed: ${aiEsc(error.message)}</p>`;
     return;
   }
-  db.push(data);
+  const data = safeListing(entry);
   // Fire-and-forget Netlify Forms alert — don't block the success page
   fetch('/', {
     method: 'POST',
@@ -2011,7 +2023,7 @@ async function submitSu() {
       location: `${data.town}, ${data.county}`,
       contact: `${data.fname} ${data.lname}`,
       email: data.email,
-      appointments: appt,
+      appointments: entry.appointment_url,
       status: data.status
     }).toString()
   }).catch(() => {});
