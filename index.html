@@ -14,7 +14,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#D4C9AE;overflow-x:hidden;max-width:100vw}
-body{margin:0;overflow-x:hidden;max-width:100vw;color:#1a1a1a;background:linear-gradient(to bottom,rgba(253,250,240,.75) 0%,rgba(245,235,215,.68) 50%,rgba(236,225,200,.65) 100%),url('https://images.unsplash.com/photo-1686562919000-812eecd59aa4?w=1920&q=80') center/cover fixed no-repeat;font-family:'Geist',sans-serif;min-height:100vh;font-size:14px}
+body{margin:0;overflow-x:hidden;max-width:100vw;color:#1a1a1a;background:linear-gradient(to bottom,rgba(253,250,240,.75) 0%,rgba(245,235,215,.68) 50%,rgba(236,225,200,.65) 100%),url('/assets/catalog-bg.webp') center/cover fixed no-repeat;font-family:'Geist',sans-serif;min-height:100vh;font-size:14px}
 .app{max-width:1200px;margin:0 auto;padding:0 2rem 4rem}
 .page{display:none}.page.active{display:block}
 div,p,span,h1,h2,h3,h4,label,li,td,th,a{color:inherit}
@@ -921,8 +921,17 @@ em{font-style:normal}
         <p>We created Shore Works because we believe the businesses driving South Jersey's communities deserve more than a generic listing buried in a search engine. The family restaurants, the trusted service companies, the local shops, the gyms and fitness centers — they've earned real visibility.</p>
         <p>This is a curated, hand-selected catalog. Every business in Shore Works represents the best of what these two counties have to offer. Our Spotlight tier puts exceptional businesses front and center, giving them the premium presence they've worked hard for.</p>
         <p>Our passion is simple: build a platform that showcases the incredible work being done across the Jersey Shore. When someone visits the region or searches for a local service, we want them to find the real gems — the places locals love and newcomers discover and never forget.</p>
+        <p>We also believe a good recommendation should explain itself. That’s why the catalog has its own AI recommendation generator: tell it what you’re after and it gives you a short list with the reasoning behind every pick, not a page of links to sort through.</p>
       </div>
       <div class="about-pillars">
+        <div class="about-pillar">
+          <div class="about-pillar-icon"><i class="ti ti-message-search"></i></div>
+          <div>
+            <h3>Recommendations with a reason</h3>
+            <p>Our AI recommendation generator takes a request in your own words, like “lunch close by” or “a gift for a card collector”, compares it with every business in the catalog, and tells you which ones fit and why. It works only from the listings we put together ourselves.</p>
+            <span class="btn btn-sec" style="margin-top:12px" onclick="showPage('dir');document.getElementById('dirSearch').focus({preventScroll:true})">Get a recommendation</span>
+          </div>
+        </div>
         <div class="about-pillar">
           <div class="about-pillar-icon"><i class="ti ti-award"></i></div>
           <div>
