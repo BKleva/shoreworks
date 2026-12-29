@@ -71,6 +71,18 @@ body{background:#EDE5D4;display:flex;flex-direction:column;align-items:center;ju
   .plan-row{grid-template-columns:1fr}
 }
 em{font-style:normal}
+
+/* ACCOUNT CREATED */
+.done{text-align:center;outline:none}
+.done-ico{width:76px;height:76px;margin:0 auto 1.1rem;border-radius:50%;background:#1E7A45;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px #E1F4E9}
+.done h1{font-size:26px;font-weight:600;letter-spacing:-.025em;color:#0D3D54;margin-bottom:.6rem}
+.done p{font-size:15px;line-height:1.6;color:#3b4a55}
+.done-next{margin:1.25rem 0;padding:1rem 1.1rem;border-radius:14px;background:#EDF4F8;text-align:left}
+.done-next strong{display:block;color:#0D3D54;margin-bottom:.25rem;font-size:15px}
+.done-next b{color:#0D3D54;overflow-wrap:anywhere}
+.done small{display:block;margin-top:1rem;font-size:13px;line-height:1.6;color:#4b5a65}
+.linkish{background:none;border:0;padding:0;font:inherit;color:#1A6B8A;text-decoration:underline;cursor:pointer}
+.linkish:disabled{color:#4b5a65;text-decoration:none;cursor:default}
 </style>
 </head>
 <body>
@@ -79,7 +91,7 @@ em{font-style:normal}
 
 <div class="brand">
   <div class="brand-name">Shore<em>works</em></div>
-  <div class="brand-sub">South Jersey Business Directory &amp; Community</div>
+  <div class="brand-sub">South Jersey Business Directory</div>
 </div>
 
 <div class="card">
@@ -152,6 +164,29 @@ em{font-style:normal}
     <div class="divider">or</div>
     <p class="hint">Already a member? <a href="#" onclick="switchTab('in');return false">Sign in →</a></p>
   </div>
+
+  <!-- ACCOUNT CREATED -->
+  <div class="panel done" id="panel-done" tabindex="-1" role="status">
+    <div class="done-ico"><i class="ti ti-check"></i></div>
+    <h1>Account created!</h1>
+    <p id="done-hi"></p>
+    <div class="done-next">
+      <strong>One last step: confirm your email</strong>
+      <p>We sent a link to <b id="done-email"></b>. Open it to finish and you’ll be signed in.</p>
+    </div>
+    <button class="submit-btn" onclick="switchTab('in')">I’ve confirmed, sign me in</button>
+    <small>Nothing yet? Check spam, or <button class="linkish" id="resend-btn" onclick="resendLink()">send it again</button>.</small>
+  </div>
+
+  <!-- NEW PASSWORD (from a reset email) -->
+  <div class="panel" id="panel-new">
+    <div class="err-box" id="new-err"></div>
+    <div class="fld">
+      <label for="new-pass">Choose a new password</label>
+      <input type="password" id="new-pass" placeholder="At least 8 characters" autocomplete="new-password" onkeydown="if(event.key==='Enter')saveNewPw()">
+    </div>
+    <button class="submit-btn" id="new-btn" onclick="saveNewPw()">Save new password</button>
+  </div>
 </div>
 
 <!-- Emails Shore Works when someone creates an account (Netlify form notification) -->
@@ -164,6 +199,8 @@ em{font-style:normal}
 <script>
 const SUPA_URL = 'https://gjhkjtmnpckcpnnnqtbx.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqaGtqdG1ucGNrY3Bubm5xdGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc2OTMsImV4cCI6MjA5NTU3MzY5M30.iukNPG3C1hvY6WeLrXta898i5OVNN50A48BbfWej4v8';
+// Details an email link left in the address (read before Supabase clears them)
+const linkInfo = new URLSearchParams(location.hash.slice(1));
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 function getNext() {
@@ -174,14 +211,26 @@ function getNext() {
   } catch (_) { return '/dashboard'; }
 }
 
-// If already logged in, redirect immediately
+// If already logged in, move on. Email links also land here: confirmed, expired, or password reset.
+if (linkInfo.get('error')) {
+  const e = document.getElementById('in-err');
+  e.textContent = 'That link has expired or was already used. If you’ve confirmed your email, sign in below. Otherwise use “Forgot password?” or create your account again to get a fresh link.';
+  e.classList.add('show');
+}
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session) location.href = getNext();
+  if (!session) return;
+  if (linkInfo.get('type') === 'recovery') { switchTab('new'); document.getElementById('new-pass').focus(); return; }
+  if (!linkInfo.get('access_token')) { location.href = getNext(); return; }
+  const ok = document.getElementById('in-ok');
+  ok.textContent = 'Email confirmed! Your account is ready. Taking you there now…';
+  ok.classList.add('show');
+  setTimeout(() => { location.href = getNext(); }, 1800);
 });
 
 function switchTab(t) {
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-'+t));
   document.querySelectorAll('.panel').forEach(el => el.classList.toggle('on', el.id === 'panel-'+t));
+  document.querySelector('.tabs').style.display = t === 'done' || t === 'new' ? 'none' : '';
 }
 
 var selectedPlan = 'free';
@@ -221,6 +270,31 @@ async function signIn() {
   location.href = sessionStorage.getItem('pending_list') ? '/' : getNext();
 }
 
+// Where the confirmation email should bring people back to, including a listing they had started
+function confirmUrl() {
+  const plan = sessionStorage.getItem('pending_list');
+  return location.origin + '/login?next=' + encodeURIComponent(plan ? '/?list=' + plan : getNext());
+}
+
+async function resendLink() {
+  const btn = document.getElementById('resend-btn');
+  btn.disabled = true; btn.textContent = 'sending…';
+  const { error } = await sb.auth.resend({ type: 'signup', email: document.getElementById('done-email').textContent, options: { emailRedirectTo: confirmUrl() } });
+  btn.textContent = error ? 'couldn’t send, try again in a minute' : 'sent again, check your inbox';
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'send it again'; }, error ? 15000 : 60000);
+}
+
+async function saveNewPw() {
+  const pass = document.getElementById('new-pass').value, err = document.getElementById('new-err'), btn = document.getElementById('new-btn');
+  err.classList.remove('show');
+  if (pass.length < 8) { err.textContent = 'Password must be at least 8 characters.'; err.classList.add('show'); return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const { error } = await sb.auth.updateUser({ password: pass });
+  btn.disabled = false; btn.textContent = 'Save new password';
+  if (error) { err.textContent = error.message; err.classList.add('show'); return; }
+  location.href = getNext();
+}
+
 async function signUp() {
   const name = document.getElementById('up-name').value.trim();
   const biz = document.getElementById('up-biz').value.trim();
@@ -235,7 +309,7 @@ async function signUp() {
   const { data: signUpData, error } = await sb.auth.signUp({
     email,
     password: pass,
-    options: { data: { full_name: name, business_name: biz || null, plan: selectedPlan } }
+    options: { emailRedirectTo: confirmUrl(), data: { full_name: name, business_name: biz || null, plan: selectedPlan } }
   });
   if (error) { setLoading('up-btn', false); err.textContent = error.message; err.classList.add('show'); return; }
 
@@ -256,10 +330,22 @@ async function signUp() {
 
   // Free account — normal flow
   setLoading('up-btn', false);
-  ok.textContent = 'Account created! Check your email to confirm, then sign in.';
-  ok.classList.add('show');
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) { setTimeout(() => { location.href = sessionStorage.getItem('pending_list') ? '/' : getNext(); }, 1200); }
+  if (signUpData?.session) { location.href = sessionStorage.getItem('pending_list') ? '/' : getNext(); return; }
+  if (!signUpData?.user?.identities?.length) {
+    switchTab('in');
+    document.getElementById('in-email').value = email;
+    const e = document.getElementById('in-err');
+    e.textContent = 'You already have an account with this email. Sign in below, or use “Forgot password?”.';
+    e.classList.add('show');
+    return;
+  }
+  document.getElementById('done-hi').textContent = `Welcome to Shore Works, ${name.split(/\s+/)[0]}.`;
+  document.getElementById('done-email').textContent = email;
+  document.getElementById('in-email').value = email;
+  document.getElementById('up-pass').value = '';
+  switchTab('done');
+  window.scrollTo(0, 0);
+  document.getElementById('panel-done').focus({ preventScroll: true });
 }
 
 async function forgotPw(e) {
@@ -269,7 +355,7 @@ async function forgotPw(e) {
   const ok = document.getElementById('in-ok');
   if (!email) { err.textContent = 'Enter your email address above first.'; err.classList.add('show'); return; }
   err.classList.remove('show');
-  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/login.html' });
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/login' });
   ok.textContent = 'Password reset link sent — check your inbox.';
   ok.classList.add('show');
 }
