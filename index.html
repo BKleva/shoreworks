@@ -694,7 +694,7 @@ em{font-style:normal}
       </div>
       <div class="plan-card">
         <div><span class="ptb" style="background:#0D3D54;color:#4BB8B8">Spotlight</span><p class="pname">Spotlight Business</p><p class="pdesc">The premier position — unmissable hero card at the top of every search.</p></div>
-        <div class="pprice" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="pamount" style="font-size:28px" id="pr-spotlight">Free Trial</span><span style="font-size:14px;font-weight:600;color:#0D3D54">then $49.99/mo</span></div>
+        <div class="pprice" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="pamount" style="font-size:28px" id="pr-spotlight">Free</span><span style="font-size:14px;font-weight:600;color:#0D3D54">for now, no card needed</span></div>
         <ul class="pfeats">
           <li><i class="ti ti-check"></i>Everything in Featured</li>
           <li><i class="ti ti-check"></i>Full Spotlight hero card</li>
@@ -704,7 +704,7 @@ em{font-style:normal}
           <li><i class="ti ti-check"></i>Dedicated account support</li>
           <li><i class="ti ti-check"></i>Advertising &amp; promotions</li>
         </ul>
-        <span class="pcta sec" onclick="showPage('contact')">Get in touch →</span>
+        <span class="pcta sec" onclick="startSignup('spotlight')">Get a free Spotlight</span>
       </div>
     </div>
     <div style="background:#fff;border-radius:14px;border:1px solid #DDD8CE;padding:1.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
@@ -744,7 +744,7 @@ em{font-style:normal}
           </div>
           <div class="plan-switch-btn" id="psb-spotlight" onclick="switchPlan('spotlight')">
             <span class="psb-name">Spotlight</span>
-            <span class="psb-price" id="psb-spotlight-price">$19.99/mo</span>
+            <span class="psb-price" id="psb-spotlight-price">Free for now</span>
           </div>
         </div>
         <div id="su-planbar"></div>
@@ -819,7 +819,7 @@ em{font-style:normal}
           <div class="sd-row"><span class="sdk">Email</span><span class="sdv" id="rv-email">—</span></div>
           <div class="sd-row" style="border-bottom:none"><span class="sdk">Phone</span><span class="sdv" id="rv-phone">—</span></div>
         </div>
-        <div class="info-note"><i class="ti ti-shield-check"></i><span>First 30 days free. No credit card needed — we'll follow up to get you live.</span></div>
+        <div class="info-note"><i class="ti ti-shield-check"></i><span>No credit card needed. We review every listing, then follow up to get you live.</span></div>
         <div id="rv-alert"></div>
         <div class="form-actions">
           <span class="btn btn-sec" onclick="goSuStep(2)"><i class="ti ti-arrow-left"></i> Back</span>
@@ -1013,7 +1013,7 @@ const sb            = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const PRICES = {
   local:    { m: 0,     a: 0     },
   featured: { m: 0,     a: 0     },
-  spotlight:{ m: 19.99, a: 19.99 }
+  spotlight:{ m: 0,     a: 0     }  // free for now; was 19.99
 };
 const PNAMES = {
   local:    'Local Listing',
@@ -1308,7 +1308,7 @@ async function runAI(q) {
       $('.ai-next').innerHTML = `
         ${m.follow_ups.length ? `<div class="ai-chips">${m.follow_ups.map(f => `<button data-ask="${aiEsc(f)}">${aiEsc(f)}</button>`).join('')}</div>` : ''}
         <form class="ai-refine"><input type="search" name="q" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="300" aria-label="Refine your search" placeholder="Not quite right? Tell us more"><button type="submit">Refine</button></form>
-        <p class="ai-fine">Written by AI from each business’s Shore Works listing. Picks are chosen on fit, and Spotlight businesses, who pay for their placement, get a slight edge when two are equally good. Hours can change, so call ahead for holidays.</p>`;
+        <p class="ai-fine">Written by AI from each business’s Shore Works listing. Picks are chosen on fit, and Spotlight businesses get a slight edge when two are equally good. Hours can change, so call ahead for holidays.</p>`;
     }
   };
 
@@ -1691,7 +1691,7 @@ function toggleBilling() {
   document.getElementById('bilTog').classList.toggle('on', annual);
   document.getElementById('savePill').classList.toggle('show', annual);
   ['featured','spotlight'].forEach(t => {
-    document.getElementById('pr-' + t).textContent = '$' + (annual ? PRICES[t].a : PRICES[t].m);
+    document.getElementById('pr-' + t).textContent = PRICES[t].m ? '$' + (annual ? PRICES[t].a : PRICES[t].m) : 'Free';
   });
 }
 
@@ -1708,12 +1708,10 @@ function updatePlanUI(plan) {
 }
 
 function switchPlan(plan) {
-  if (plan === 'spotlight') { showPage('contact'); return; }
   updatePlanUI(plan);
 }
 
 async function startSignup(plan) {
-  if (plan === 'spotlight') { showPage('contact'); return; }
 
   // Require sign-in before listing
   const { data: { session } } = await sb.auth.getSession();
