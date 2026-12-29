@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.svg">
-<title>Shore Works Catalog — South Jersey's Premier Local Business Directory</title>
+<title>Shore Works Catalog — South Jersey's AI-Powered Local Business Catalog</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -53,8 +53,12 @@ div,p,span,h1,h2,h3,h4,label,li,td,th,a{color:inherit}
 .search-bar input::placeholder{color:rgba(255,255,255,.35)}
 .search-btn-el{background:#4BB8B8;border:none;padding:0 22px;color:#0D3D54;font-size:12px;font-weight:600;cursor:pointer;font-family:'Geist',sans-serif;white-space:nowrap}
 .hero-filter-lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:600;margin-bottom:7px;display:block}
-.hero-filters-full{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;padding-top:1rem;border-top:1px solid rgba(255,255,255,.1)}
-.hero-filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-filters-full{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,240px));gap:12px;padding-top:1rem;border-top:1px solid rgba(255,255,255,.1)}
+.hero-filter{display:block;min-width:0}
+.hero-filter .hero-filter-lbl{font-size:11px;letter-spacing:.06em}
+.hero-filter .town-filter-sel{width:100%;min-width:0;padding:11px 32px 11px 16px;font-size:13px;text-overflow:ellipsis}
+.town-filter-sel:focus-visible{outline:2px solid #4BB8B8;outline-offset:2px}
+@media(max-width:700px){.hero-filters-full{grid-template-columns:1fr 1fr}.hero-filter .town-filter-sel{font-size:16px}}
 .hero-strip .ftag{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:rgba(255,255,255,.95)}
 .hero-strip .ftag .ficon{color:rgba(255,255,255,.8)}
 .hero-strip .ftag:hover{border-color:#4BB8B8;color:#4BB8B8;background:rgba(75,184,184,.12)}
@@ -597,7 +601,7 @@ em{font-style:normal}
   <div id="page-dir" class="page active">
     <div class="dir-hero">
       <div class="hero-heading">
-        <span class="hero-tag">South Jersey's Premier Local Business Directory</span>
+        <span class="hero-tag">South Jersey's AI-Powered Local Business Catalog</span>
         <h1>Find the <em>best</em> of the shore</h1>
       </div>
       <div class="hero-left">
@@ -618,37 +622,37 @@ em{font-style:normal}
         </div>
       </div>
       <div class="hero-filters-full">
-        <div class="hero-filter-row">
+        <label class="hero-filter">
           <span class="hero-filter-lbl">County</span>
-          <div class="filter-strip hero-strip" id="county-strip">
-            <span class="ftag on" onclick="setCounty('all',this)"><span class="ficon"><i class="ti ti-map"></i></span>All</span>
-            <span class="ftag" onclick="setCounty('Atlantic County',this)">Atlantic County</span>
-            <span class="ftag" onclick="setCounty('Cape May County',this)">Cape May County</span>
-          </div>
-        </div>
-        <div class="hero-filter-row">
+          <select class="town-filter-sel" id="county-filter" onchange="setCounty(this.value)">
+            <option value="all">All counties</option>
+            <option value="Atlantic County">Atlantic County</option>
+            <option value="Cape May County">Cape May County</option>
+          </select>
+        </label>
+        <label class="hero-filter">
           <span class="hero-filter-lbl">Category</span>
-          <div class="filter-strip hero-strip" id="cat-strip">
-          <span class="ftag on" data-cat="all" onclick="setCat('all',this)"><span class="ficon"><i class="ti ti-layout-grid"></i></span>All</span>
-          <span class="ftag" data-cat="dining" onclick="setCat('dining',this)"><span class="ficon"><i class="ti ti-tools-kitchen-2"></i></span>Dining</span>
-          <span class="ftag" data-cat="home" onclick="setCat('home',this)"><span class="ficon"><i class="ti ti-home"></i></span>Home</span>
-          <span class="ftag" data-cat="fitness" onclick="setCat('fitness',this)"><span class="ficon"><i class="ti ti-barbell"></i></span>Fitness</span>
-          <span class="ftag" data-cat="retail" onclick="setCat('retail',this)"><span class="ficon"><i class="ti ti-shopping-bag"></i></span>Retail</span>
-          <span class="ftag" data-cat="auto" onclick="setCat('auto',this)"><span class="ficon"><i class="ti ti-car"></i></span>Auto</span>
-          <span class="ftag" data-cat="beauty" onclick="setCat('beauty',this)"><span class="ficon"><i class="ti ti-scissors"></i></span>Beauty</span>
-          <span class="ftag" data-cat="services" onclick="setCat('services',this)"><span class="ficon"><i class="ti ti-briefcase"></i></span>Services</span>
-          </div>
-        </div>
-        <div class="hero-filter-row">
+          <select class="town-filter-sel" id="cat-filter" onchange="setCat(this.value)">
+            <option value="all">All categories</option>
+            <option value="dining">Dining</option>
+            <option value="home">Home</option>
+            <option value="fitness">Fitness</option>
+            <option value="retail">Retail</option>
+            <option value="auto">Auto</option>
+            <option value="beauty">Beauty</option>
+            <option value="services">Services</option>
+          </select>
+        </label>
+        <label class="hero-filter" id="subcat-row" style="display:none">
+          <span class="hero-filter-lbl">Type</span>
+          <select class="town-filter-sel" id="subcat-filter" onchange="setSubcat(this.value)"></select>
+        </label>
+        <label class="hero-filter">
           <span class="hero-filter-lbl">Town</span>
           <select class="town-filter-sel" id="town-filter" onchange="setTown(this.value)">
             <option value="all">All towns</option>
           </select>
-        </div>
-        <div class="hero-filter-row" id="subcat-row" style="display:none">
-          <span class="hero-filter-lbl">Type</span>
-          <div class="filter-strip hero-strip" id="subcat-strip"></div>
-        </div>
+        </label>
       </div>
     </div>
     <section id="ai-results" class="ai-res" aria-label="Recommendations" hidden></section>
@@ -660,7 +664,7 @@ em{font-style:normal}
   <!-- PRICING -->
   <div id="page-pricing" class="page">
     <div class="pricing-hero">
-      <span class="ph-eye">South Jersey's Premier Local Business Directory</span>
+      <span class="ph-eye">South Jersey's AI-Powered Local Business Catalog</span>
       <h1>Put your business <em>on the shore</em></h1>
       <p>Three tiers designed for every stage — from neighborhood staple to shore-wide icon.</p>
     </div>
@@ -845,7 +849,7 @@ em{font-style:normal}
   <!-- ABOUT -->
   <div id="page-about" class="page">
     <div class="about-hero">
-      <p class="about-eyebrow">South Jersey's Premier Local Catalog</p>
+      <p class="about-eyebrow">South Jersey's AI-Powered Local Catalog</p>
       <h1>Built for the shore's <em>hardest workers</em></h1>
       <p>Shore Works Catalog is a niche spotlight advertising catalog purpose-built for the businesses that make Atlantic and Cape May counties what they are — places people love, return to, and call home.</p>
     </div>
@@ -1096,43 +1100,33 @@ function showPage(p) {
 // ============================================================
 // DIRECTORY FILTERS
 // ============================================================
-function setCounty(v, el) {
+function setCounty(v) {
   dirCounty = v;
-  document.querySelectorAll('#county-strip .ftag').forEach(x => x.classList.remove('on'));
-  el.classList.add('on');
   dirTown = 'all'; populateTownFilter();
-  dirSubcat = 'all'; document.getElementById('subcat-row').style.display = 'none';
   renderDir();
 }
-function setCat(v, el) {
+function setCat(v) {
   dirCat = v;
-  document.querySelectorAll('#cat-strip .ftag, #sticky-cat-strip .ftag').forEach(x => {
-    x.classList.toggle('on', x.dataset.cat === v);
-  });
-  dirSubcat = 'all'; renderSubcatStrip();
+  document.getElementById('cat-filter').value = v;
+  document.querySelectorAll('#sticky-cat-strip .ftag').forEach(x => x.classList.toggle('on', x.dataset.cat === v));
+  dirSubcat = 'all'; renderSubcats();
   renderDir();
 }
 function setTown(val) {
   dirTown = val;
   renderDir();
 }
-function setSubcat(val, el) {
-  document.querySelectorAll('#subcat-strip .ftag').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
+function setSubcat(val) {
   dirSubcat = val;
   renderDir();
 }
-function renderSubcatStrip() {
-  const row = document.getElementById('subcat-row');
-  const strip = document.getElementById('subcat-strip');
-  if (dirCat === 'all') { row.style.display = 'none'; return; }
-  const services = [...new Set(
+function renderSubcats() {
+  const services = dirCat === 'all' ? [] : [...new Set(
     db.filter(e => e.status === 'active' && e.cat === dirCat && e.service).map(e => e.service)
   )].sort();
-  if (!services.length) { row.style.display = 'none'; return; }
-  strip.innerHTML = `<span class="ftag on" onclick="setSubcat('all',this)"><span class="ficon"><i class="ti ti-layout-grid"></i></span>All</span>` +
-    services.map(s => `<span class="ftag" onclick="setSubcat(${JSON.stringify(s)},this)">${esc(s)}</span>`).join('');
-  row.style.display = '';
+  document.getElementById('subcat-row').style.display = services.length ? '' : 'none';
+  document.getElementById('subcat-filter').innerHTML = '<option value="all">All types</option>' +
+    services.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 }
 function populateTownFilter() {
   const sel = document.getElementById('town-filter');
@@ -1316,28 +1310,36 @@ async function runAI(q) {
     }
   };
 
-  try {
-    const res = await fetch('/api/recommend', {
-      method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ q, history: aiHistory.slice(-4), cat: dirCat, county: dirCounty, town: dirTown, ...(aiGeo || {}) })
-    });
-    if (!res.ok || !res.body) throw new Error('status ' + res.status);
-    const reader = res.body.getReader(), dec = new TextDecoder();
-    let buf = '';
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const lines = buf.split('\n'); buf = lines.pop();
-      lines.filter(Boolean).forEach(l => handle(JSON.parse(l)));
+  // The service can miss for a few seconds right after an update, so try again quietly before giving up.
+  for (const wait of [2000, 4000, 0]) {
+    try {
+      const res = await fetch('/api/recommend', {
+        method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ q, history: aiHistory.slice(-4), cat: dirCat, county: dirCounty, town: dirTown, ...(aiGeo || {}) })
+      });
+      if (!res.ok || !res.body) throw Object.assign(new Error('status ' + res.status), { final: res.status < 500 });
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n'); buf = lines.pop();
+        lines.filter(Boolean).forEach(l => handle(JSON.parse(l)));
+      }
+      if (!finished) throw new Error('incomplete');
+      return;
+    } catch (err) {
+      if (ctl.signal.aborted) return;
+      console.warn('AI search:', err.message);
+      if (finished) return;
+      if (picked.length) { handle({ type: 'done', follow_ups: [] }); return; }
+      if (err.final || !wait) break;
+      await new Promise(r => setTimeout(r, wait));
+      if (ctl.signal.aborted) return;
     }
-    if (!finished) throw new Error('incomplete');
-  } catch (err) {
-    if (ctl.signal.aborted) return;
-    console.warn('AI search:', err.message);
-    if (picked.length) { handle({ type: 'done', follow_ups: [] }); return; }
-    aiFallback(q, $);
   }
+  aiFallback(q, $);
 }
 
 function aiCard(e, m, top) {
