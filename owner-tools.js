@@ -1,21 +1,84 @@
 /* Logo picker and keyword writer, shared by the sign-up form (index.html) and My Listing (dashboard.html). */
 const OwnerTools = (() => {
-  // Shrinks a chosen image to 600px at most, which also strips photo location data.
-  async function shrink(file) {
+  // Shrinks a chosen image (600px for logos, larger for photos), which also strips photo location data.
+  async function shrink(file, max = 600) {
     if (!/^image\/(png|jpe?g|webp|heic|heif|gif|avif)$/i.test(file.type)) throw new Error('Please choose a PNG, JPG or WebP image.');
     if (file.size > 25e6) throw new Error('That image is over 25 MB. Please choose a smaller one.');
     const url = URL.createObjectURL(file);
     try {
       const img = new Image(); img.src = url;
       try { await img.decode(); } catch { throw new Error('This browser can’t open that image. Please try a PNG or JPG.'); }
-      const k = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const blob = await new Promise(r => c.toBlob(r, 'image/webp', .9)); // Safari hands back a PNG here, which is fine
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const save = (type, q) => new Promise(r => c.toBlob(r, type, q));
+      let blob = await save('image/webp', max > 600 ? .84 : .9); // Safari hands back a PNG here: fine for logos, too big for photos
+      if (max > 600 && blob?.type === 'image/png') {
+        g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        blob = await save('image/jpeg', .84);
+      }
       if (!blob) throw new Error('That image couldn’t be read. Please try another.');
       return blob;
     } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function send(token, blob) {
+    const r = await fetch('/api/logo', { method: 'POST', headers: { authorization: 'Bearer ' + token }, body: blob });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.url) throw new Error(d.error || 'The image couldn’t be uploaded. Please try again.');
+    return d.url;
+  }
+
+  // Spotlight page photos: three spots, the first shown largest. Nothing changes on the listing until .upload(token), which returns the addresses in order.
+  function photoPicker(box, spots = 3) {
+    let items = []; // { url } for saved photos, { blob, view } for new ones
+    let err = '';
+    const forget = it => it?.view && URL.revokeObjectURL(it.view);
+    const btn = (label, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-act ' + cls; b.textContent = label; b.addEventListener('click', fn); return b; };
+    async function take(files, at) {
+      err = '';
+      for (const f of files) {
+        if (at >= Math.max(spots, items.length)) { err = `Your page has room for ${spots} photos. Change or remove one to add another.`; break; }
+        try { const blob = await shrink(f, 1600); forget(items[at]); items[at] = { blob, view: URL.createObjectURL(blob) }; at++; } catch (e) { err = e.message; }
+      }
+      items = items.filter(Boolean);
+      draw();
+    }
+    function chooser(at, label, many) {
+      const l = document.createElement('label'); l.className = 'ph-act'; l.append(label);
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = many;
+      i.addEventListener('change', () => take([...i.files], at)); l.append(i); return l;
+    }
+    function draw() {
+      box.replaceChildren();
+      for (let n = 0; n < Math.max(spots, items.length); n++) {
+        const it = items[n], spot = document.createElement('div'); spot.className = 'ph-spot' + (it ? '' : ' empty');
+        const pic = document.createElement('div'); pic.className = 'ph-pic';
+        if (it) { const im = document.createElement('img'); im.src = it.view || it.url; im.alt = `Photo ${n + 1}`; pic.append(im); } else pic.innerHTML = '<i class="ti ti-photo-plus"></i>';
+        if (n === 0) { const t = document.createElement('span'); t.className = 'ph-tag'; t.textContent = 'Main photo'; pic.append(t); }
+        const acts = document.createElement('div'); acts.className = 'ph-acts';
+        if (it) {
+          acts.append(chooser(n, 'Change', false));
+          if (n) acts.append(btn('Make main', () => { items.unshift(items.splice(n, 1)[0]); draw(); }));
+          acts.append(btn('Remove', () => { forget(items.splice(n, 1)[0]); err = ''; draw(); }, 'rm'));
+        } else acts.append(chooser(items.length, 'Add photo', true));
+        spot.append(pic, acts);
+        spot.addEventListener('dragover', e => { e.preventDefault(); spot.classList.add('over'); });
+        spot.addEventListener('dragleave', () => spot.classList.remove('over'));
+        spot.addEventListener('drop', e => { e.preventDefault(); spot.classList.remove('over'); take([...e.dataTransfer.files], it ? n : items.length); });
+        box.append(spot);
+      }
+      const p = document.createElement('p'); p.className = 'lp-err ph-err'; p.setAttribute('role', 'alert'); p.textContent = err; box.append(p);
+    }
+    return {
+      set(urls) { items.forEach(forget); items = (urls || []).filter(Boolean).map(url => ({ url })); err = ''; draw(); },
+      async upload(token) {
+        await Promise.all(items.map(async it => { if (it.blob) { it.url = await send(token, it.blob); it.blob = null; } })); // finished ones aren't sent again on a retry
+        return items.map(it => it.url);
+      }
+    };
   }
 
   // Turns <div class="logo-pick" id="x"> into a picker. .upload(token) returns the saved address, or the current one if unchanged.
@@ -46,10 +109,7 @@ const OwnerTools = (() => {
       set(url) { blob = null; current = url || ''; $('.lp-err').textContent = ''; draw(); },
       async upload(token) {
         if (!blob) return current;
-        const r = await fetch('/api/logo', { method: 'POST', headers: { authorization: 'Bearer ' + token }, body: blob });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.url) throw new Error(d.error || 'The logo couldn’t be uploaded. Please try again.');
-        current = d.url; blob = null; draw();
+        current = await send(token, blob); blob = null; draw();
         return current;
       }
     };
@@ -105,5 +165,5 @@ const OwnerTools = (() => {
   });
   document.addEventListener('focusout', e => { if (isLink(e.target)) tidy(e.target); });
   document.addEventListener('DOMContentLoaded', () => fillLinks());
-  return { logoPicker, keywords, link, fillLinks };
+  return { logoPicker, photoPicker, keywords, link, fillLinks };
 })();
