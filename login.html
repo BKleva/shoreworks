@@ -169,9 +169,9 @@ const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 function getNext() {
   // Only ever send people to a page on this site
   try {
-    const u = new URL(new URLSearchParams(location.search).get('next') || '/forum', location.origin);
-    return u.origin === location.origin ? u.pathname + u.search + u.hash : '/forum';
-  } catch (_) { return '/forum'; }
+    const u = new URL(new URLSearchParams(location.search).get('next') || '/dashboard', location.origin);
+    return u.origin === location.origin ? u.pathname + u.search + u.hash : '/dashboard';
+  } catch (_) { return '/dashboard'; }
 }
 
 // If already logged in, redirect immediately

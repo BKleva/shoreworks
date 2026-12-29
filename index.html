@@ -574,13 +574,11 @@ em{font-style:normal}
     <div class="logo" onclick="showPage('dir')" ondblclick="return false" id="site-logo">Shore<em>works</em><span class="logo-sub">Catalog</span></div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menu" onclick="document.getElementById('main-nav-links').classList.toggle('open')"><i class="ti ti-menu-2"></i></button>
     <div class="nav-links" id="main-nav-links">
-      <span class="nb" id="nav-dir" onclick="showPage('dir')">Directory</span>
+      <span class="nb" id="nav-dir" style="display:none" onclick="showPage('dir')">Directory</span>
       <span class="nb" id="nav-pricing" onclick="showPage('pricing')" style="display:none">Pricing</span>
       <span class="nb" id="nav-about" onclick="showPage('about')">About</span>
       <span class="nb" id="nav-contact" onclick="showPage('contact')">Contact</span>
-      <a href="/forum" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Community</a>
       <a href="/build-a-website.html" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Build a Website</a>
-      <a href="/reviews" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Get Google Reviews</a>
       <span class="nb solid" id="nav-cta" onclick="startSignup('featured')">List Your Business</span>
       <a href="/login?next=/dashboard" class="nb" id="nav-signin" style="display:none;text-decoration:none;font-weight:600">Owner Sign In</a>
       <a href="/dashboard" class="nb" id="nav-account" style="display:none;text-decoration:none;font-weight:600">My Listing</a>
@@ -1109,6 +1107,7 @@ function showPage(p) {
     const nb = document.getElementById('nav-' + x);
     if (nb) nb.classList.toggle('active', x === p);
   });
+  document.getElementById('nav-dir').style.display = p === 'dir' ? 'none' : ''; // no link to the page you're on
   if (p === 'dir') renderDir();
 }
 
