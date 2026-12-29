@@ -60,6 +60,17 @@ div,p,span,h1,h2,h3,h4,label,li,td,th,a{color:inherit}
 .hero-filter .hero-filter-lbl{font-size:11px;letter-spacing:.06em}
 .hero-filter .town-filter-sel{width:100%;min-width:0;padding:11px 32px 11px 16px;font-size:13px;text-overflow:ellipsis}
 .town-filter-sel:focus-visible{outline:2px solid #4BB8B8;outline-offset:2px}
+.pick-btn{text-align:left;white-space:nowrap;overflow:hidden}
+.pick{position:absolute;z-index:9991;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:8px;font-family:'Geist',sans-serif}
+.pick input{width:100%;border:1.5px solid #C8C4BB;border-radius:10px;padding:11px 12px;font:400 16px 'Geist',sans-serif;color:#0F1923;outline:none}
+.pick input:focus{border-color:#1A6B8A;box-shadow:0 0 0 3px rgba(75,184,184,.22)}
+.pick input::-webkit-search-cancel-button{display:none}
+.pick ul{list-style:none;margin:6px 0 0;padding:0;max-height:290px;overflow-y:auto}
+.pick li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:10px;font-size:14px;color:#0F1923;cursor:pointer}
+.pick li small{font-size:12px;color:#4b5a65;white-space:nowrap}
+.pick li.at{background:#EBF4F8}
+.pick li[aria-selected=true]{font-weight:600;color:#0D5C78}
+.pick .none{padding:14px 12px;font-size:14px;color:#4b5a65}
 @media(max-width:700px){.hero-filters-full{grid-template-columns:1fr 1fr}.hero-filter .town-filter-sel{font-size:16px}}
 .hero-strip .ftag{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:rgba(255,255,255,.95)}
 .hero-strip .ftag .ficon{color:rgba(255,255,255,.8)}
@@ -571,6 +582,7 @@ em{font-style:normal}
       <a href="/build-a-website.html" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Build a Website</a>
       <a href="/reviews" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Get Google Reviews</a>
       <span class="nb solid" id="nav-cta" onclick="startSignup('featured')">List Your Business</span>
+      <a href="/login?next=/dashboard" class="nb" id="nav-signin" style="display:none;text-decoration:none;font-weight:600">Owner Sign In</a>
       <a href="/dashboard" class="nb" id="nav-account" style="display:none;text-decoration:none;font-weight:600">My Listing</a>
     </div>
   </nav>
@@ -626,9 +638,10 @@ em{font-style:normal}
             <option value="Cape May County">Cape May County</option>
           </select>
         </label>
-        <label class="hero-filter">
-          <span class="hero-filter-lbl">Category</span>
-          <select class="town-filter-sel" id="cat-filter" onchange="setCat(this.value)">
+        <div class="hero-filter">
+          <span class="hero-filter-lbl" id="cat-lbl">Category</span>
+          <button type="button" class="town-filter-sel pick-btn" id="cat-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-lbl cat-btn" onclick="openPicker('cat')"></button>
+          <select id="cat-filter" onchange="setCat(this.value)" hidden>
             <option value="all">All categories</option>
             <option value="dining">Dining</option>
             <option value="home">Home</option>
@@ -638,17 +651,18 @@ em{font-style:normal}
             <option value="beauty">Beauty</option>
             <option value="services">Services</option>
           </select>
-        </label>
+        </div>
         <label class="hero-filter" id="subcat-row" style="display:none">
           <span class="hero-filter-lbl">Type</span>
           <select class="town-filter-sel" id="subcat-filter" onchange="setSubcat(this.value)"></select>
         </label>
-        <label class="hero-filter">
-          <span class="hero-filter-lbl">Town</span>
-          <select class="town-filter-sel" id="town-filter" onchange="setTown(this.value)">
+        <div class="hero-filter">
+          <span class="hero-filter-lbl" id="town-lbl">Town</span>
+          <button type="button" class="town-filter-sel pick-btn" id="town-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="town-lbl town-btn" onclick="openPicker('town')"></button>
+          <select id="town-filter" onchange="setTown(this.value)" hidden>
             <option value="all">All towns</option>
           </select>
-        </label>
+        </div>
       </div>
     </div>
     <section id="ai-results" class="ai-res" aria-label="Recommendations" hidden></section>
@@ -1129,6 +1143,111 @@ function renderSubcats() {
   document.getElementById('subcat-filter').innerHTML = '<option value="all">All types</option>' +
     services.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 }
+// ---- Searchable Category and Town dropdowns. The hidden <select>s stay the source of truth. ----
+const CAT_WORDS = {
+  dining: 'food restaurant eat lunch dinner breakfast brunch coffee cafe pizza bagel sandwich ice cream dessert bar pub drinks seafood takeout',
+  home: 'house contractor builder roofing plumber plumbing hvac electrician landscaping lawn yard garden painting cleaning remodel repair furniture',
+  fitness: 'gym workout exercise training trainer yoga pilates boxing karate martial arts health wellness',
+  retail: 'shop shopping store gifts clothes clothing cards jewelry books toys',
+  auto: 'car truck vehicle mechanic detailing tires repair body shop dealer',
+  beauty: 'hair salon barber haircut nails spa makeup lashes skin facial massage',
+  services: 'professional lawyer accountant insurance photography photographer marketing web real estate pets events'
+};
+const TOWN_WORDS = { 'Egg Harbor Township': 'eht', 'Atlantic City': 'ac', 'Ocean City': 'oc ocnj', 'Cape May Court House': 'cmch', 'Margate': 'margate city', 'Ventnor': 'ventnor city', 'Sea Isle City': 'sic' };
+const pickNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim();
+function typoGap(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]; row[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return row[b.length];
+}
+// 0 = no match; higher is better. Order: starts with, a word starts with, related word, small typo.
+function pickScore(q, label, extra) {
+  const l = pickNorm(label), words = l.split(' ');
+  if (l.startsWith(q)) return 5;
+  if (words.some(w => w.startsWith(q))) return 4;
+  if (q.length > 1 && (' ' + pickNorm(extra)).includes(' ' + q)) return 3;
+  if (q.length > 2 && l.includes(q)) return 2;
+  const max = q.length > 6 ? 2 : q.length > 3 ? 1 : 0;
+  return max && [l, ...words].some(w => typoGap(q, w.slice(0, q.length)) <= max || typoGap(q, w) <= max) ? 1 : 0;
+}
+let pick = null;
+function pickOptions(kind) {
+  const live = db.filter(e => e.status === 'active' && (dirCounty === 'all' || e.county === dirCounty));
+  const n = f => live.filter(f).length;
+  if (kind === 'town') return [...document.getElementById('town-filter').options].map(o => ({
+    value: o.value, label: o.text, extra: TOWN_WORDS[o.text] || '',
+    count: n(e => (o.value === 'all' || e.town === o.value) && (dirCat === 'all' || e.cat === dirCat) && (dirSubcat === 'all' || e.service === dirSubcat)) }));
+  const cats = [...document.getElementById('cat-filter').options].map(o => ({
+    value: o.value, label: o.text, extra: CAT_WORDS[o.value] || '',
+    count: n(e => (o.value === 'all' || e.cat === o.value) && (dirTown === 'all' || e.town === dirTown)) }));
+  const types = [...new Set(live.filter(e => e.service).map(e => e.cat + '|' + e.service))].sort().map(k => {
+    const at = k.indexOf('|'), cat = k.slice(0, at), type = k.slice(at + 1);
+    return { value: cat, type, label: type, sub: cap(cat), count: n(e => e.cat === cat && e.service === type && (dirTown === 'all' || e.town === dirTown)) };
+  });
+  return [...cats, ...types];
+}
+function drawPick() {
+  const q = pickNorm(pick.input.value), cur = pick.kind === 'town' ? dirTown : dirCat;
+  const all = pickOptions(pick.kind);
+  pick.list = !q ? all.filter(o => !o.type) : all.map(o => [pickScore(q, o.label, o.extra), o]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || !!a[1].type - !!b[1].type).slice(0, 12).map(x => x[1]);
+  // Hide typo guesses when there is a real match
+  if (q && pick.list.some(o => pickScore(q, o.label, o.extra) > 1)) pick.list = pick.list.filter(o => pickScore(q, o.label, o.extra) > 1);
+  pick.at = q ? 0 : Math.max(0, pick.list.findIndex(o => o.value === cur));
+  pick.ul.innerHTML = pick.list.map((o, i) => `<li role="option" id="pick-${i}" data-i="${i}" aria-selected="${o.value === cur && (o.type ? o.type === dirSubcat : dirSubcat === 'all' || pick.kind === 'town')}"><span>${aiEsc(o.label)}</span><small>${o.sub ? aiEsc(o.sub) + ' · ' : ''}${o.count}</small></li>`).join('');
+  pick.none.hidden = !!pick.list.length;
+  markPick();
+}
+function markPick() {
+  [...pick.ul.children].forEach((li, i) => li.classList.toggle('at', i === pick.at));
+  const li = pick.ul.children[pick.at];
+  pick.input.setAttribute('aria-activedescendant', li ? li.id : '');
+  if (li) li.scrollIntoView({ block: 'nearest' });
+}
+function choosePick(o) {
+  if (!o) return;
+  const kind = pick.kind;
+  closePick(true);
+  if (kind === 'town') { document.getElementById('town-filter').value = o.value; setTown(o.value); return; }
+  setCat(o.value);
+  if (o.type) { document.getElementById('subcat-filter').value = o.type; setSubcat(o.type); }
+}
+function closePick(refocus) {
+  if (!pick) return;
+  const { box, btn } = pick;
+  pick = null; box.remove(); btn.setAttribute('aria-expanded', 'false');
+  if (refocus) btn.focus({ preventScroll: true });
+}
+function openPicker(kind) {
+  if (pick) { const same = pick.kind === kind; closePick(); if (same) return; }
+  const btn = document.getElementById(kind + '-btn'), r = btn.getBoundingClientRect(), town = kind === 'town';
+  const width = Math.min(Math.max(r.width, 290), innerWidth - 24);
+  const box = document.createElement('div');
+  box.className = 'pick';
+  box.style.cssText = `width:${width}px;left:${Math.max(12, Math.min(r.left, document.documentElement.clientWidth - width - 12)) + scrollX}px;top:${r.bottom + 6 + scrollY}px`;
+  box.innerHTML = `<input type="search" name="q" role="combobox" aria-expanded="true" aria-controls="pick-list" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore aria-label="${town ? 'Search towns' : 'Search categories and types'}" placeholder="${town ? 'Search towns' : 'Try pizza, barber or gym'}"><ul id="pick-list" role="listbox" aria-label="${town ? 'Towns' : 'Categories'}"></ul><p class="none" role="status" hidden>${town ? 'No listings in a town like that yet.' : 'Nothing like that yet. Try the search bar above.'}</p>`;
+  document.body.appendChild(box);
+  pick = { kind, box, btn, w: innerWidth, input: box.querySelector('input'), ul: box.querySelector('ul'), none: box.querySelector('.none') };
+  btn.setAttribute('aria-expanded', 'true');
+  pick.input.addEventListener('input', drawPick);
+  pick.input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = pick.list.length; if (n) { pick.at = (pick.at + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; markPick(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); choosePick(pick.list[pick.at]); }
+    else if (e.key === 'Escape') { e.preventDefault(); closePick(true); }
+    else if (e.key === 'Tab') closePick(true);
+  });
+  pick.ul.addEventListener('click', e => { const li = e.target.closest('li'); if (li) choosePick(pick.list[li.dataset.i]); });
+  drawPick();
+  pick.input.focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', e => { if (pick && !pick.box.contains(e.target) && !pick.btn.contains(e.target)) closePick(); });
+window.addEventListener('resize', () => { if (pick && Math.abs(innerWidth - pick.w) > 1) closePick(); });
+function syncPickers() {
+  for (const k of ['cat', 'town']) { const s = document.getElementById(k + '-filter'); document.getElementById(k + '-btn').textContent = s.selectedOptions[0]?.text || (k === 'cat' ? 'All categories' : 'All towns'); }
+}
+
 function populateTownFilter() {
   const sel = document.getElementById('town-filter');
   const towns = [...new Set(
@@ -1455,6 +1574,7 @@ function matchesQuery(e, q) {
 // RENDER DIRECTORY
 // ============================================================
 function renderDir() {
+  syncPickers();
   // The typed text narrows the list only while it matches something; full requests go to the AI search instead
   let q = aiActive ? '' : document.getElementById('dirSearch').value.trim().toLowerCase();
   if (q && !db.some(e => e.status === 'active' && matchesQuery(e, q))) q = '';
@@ -1821,7 +1941,11 @@ async function submitSu() {
     status:      'pending',
     submitted:   new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
   };
-  const { data, error } = await sb.from('listings').insert([entry]).select().single();
+  // Tie the listing to the signed-in account, so its owner can edit it from My Listing
+  const { data: { session } } = await sb.auth.getSession();
+  const save = row => sb.from('listings').insert([row]).select().single();
+  let { data, error } = await save({ ...entry, owner_id: session?.user?.id || null });
+  if (error && error.code === '42501') ({ data, error } = await save(entry)); // database rules don't allow setting the owner here
   btn.innerHTML = '<i class="ti ti-check"></i> Submit listing';
   btn.style.pointerEvents = '';
   if (error) {

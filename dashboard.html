@@ -150,7 +150,7 @@ em{font-style:normal}
     <i class="ti ti-lock"></i>
     <h2>Sign in to manage your listing</h2>
     <p>Create a free account to claim your Shore Works listing and keep your hours, contact info, and details up to date.</p>
-    <a href="/login?next=dashboard.html" class="btn-primary">Sign In / Register</a>
+    <a href="/login?next=/dashboard" class="btn-primary">Sign In / Register</a>
   </div>
 
   <!-- LOADING -->
@@ -222,7 +222,29 @@ em{font-style:normal}
             </div>
           </div>
           <div class="fld">
-            <label>Email</label>
+            <label>TikTok URL</label>
+            <input type="url" id="e-tiktok" placeholder="https://tiktok.com/@…">
+          </div>
+
+          <div class="section-title">Ordering &amp; Booking Links</div>
+          <div class="fld-row">
+            <div class="fld"><label>Order or booking page</label><input type="url" id="e-order" placeholder="https://…"></div>
+            <div class="fld"><label>Reservations</label><input type="url" id="e-reserve" placeholder="https://…"></div>
+          </div>
+          <div class="fld-row">
+            <div class="fld"><label>DoorDash</label><input type="url" id="e-doordash" placeholder="https://…"></div>
+            <div class="fld"><label>Uber Eats</label><input type="url" id="e-ubereats" placeholder="https://…"></div>
+          </div>
+          <div class="fld"><label>Toast</label><input type="url" id="e-toast" placeholder="https://…"></div>
+
+          <div class="section-title">Search</div>
+          <div class="fld">
+            <label>Search keywords</label>
+            <input type="text" id="e-tags" placeholder="e.g. pizza, outdoor seating, BYOB">
+            <div class="fld-hint">Comma-separated words customers might search for</div>
+          </div>
+          <div class="fld">
+            <label>Public email</label>
             <input type="email" id="e-email" placeholder="contact@yourbusiness.com">
           </div>
 
@@ -264,7 +286,7 @@ em{font-style:normal}
       <p class="modal-sub">You're requesting ownership of <strong id="req-biz-name"></strong>. We'll verify and approve it — usually within 24 hours.</p>
       <div class="modal-err" id="req-err"></div>
       <div class="fld">
-        <label>Note to admin <span style="font-weight:400;color:#bbb;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <label>Note to Shore Works <span style="font-weight:400;color:#bbb;text-transform:none;letter-spacing:0">(optional)</span></label>
         <textarea id="req-note" placeholder="e.g. I'm the owner — my name is John Smith, I can be reached at (609) 555-0100…" style="min-height:80px"></textarea>
       </div>
       <button class="submit-btn" id="req-submit" onclick="submitOwnershipRequest()">Submit Request</button>
@@ -273,6 +295,12 @@ em{font-style:normal}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- Emails Shore Works when someone asks to manage a listing (Netlify form notification) -->
+<form name="ownership-request-alert" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="ownership-request-alert">
+  <input name="bot-field"><input name="business"><input name="name"><input name="email"><input name="note">
+</form>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -308,6 +336,13 @@ function fillEditForm(listing) {
   document.getElementById('e-ig').value = listing.instagram || '';
   document.getElementById('e-fb').value = listing.facebook || '';
   document.getElementById('e-email').value = listing.email || '';
+  document.getElementById('e-tiktok').value = listing.tiktok || '';
+  document.getElementById('e-order').value = listing.order_url || '';
+  document.getElementById('e-reserve').value = listing.reserve_url || '';
+  document.getElementById('e-doordash').value = listing.doordash || '';
+  document.getElementById('e-ubereats').value = listing.ubereats || '';
+  document.getElementById('e-toast').value = listing.toast || '';
+  document.getElementById('e-tags').value = listing.search_tags || '';
 
   const statRow = document.getElementById('stat-row');
   const plan = listing.plan || 'local';
@@ -335,8 +370,22 @@ async function saveListing() {
     instagram: document.getElementById('e-ig').value.trim() || null,
     facebook: document.getElementById('e-fb').value.trim() || null,
     email: document.getElementById('e-email').value.trim() || null,
+    tiktok: document.getElementById('e-tiktok').value.trim() || null,
+    order_url: document.getElementById('e-order').value.trim() || null,
+    reserve_url: document.getElementById('e-reserve').value.trim() || null,
+    doordash: document.getElementById('e-doordash').value.trim() || null,
+    ubereats: document.getElementById('e-ubereats').value.trim() || null,
+    toast: document.getElementById('e-toast').value.trim() || null,
+    search_tags: document.getElementById('e-tags').value.trim() || null,
   };
-  const { error } = await sb.from('listings').update(updates).eq('id', ownedListing.id);
+  const badLink = ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'doordash', 'ubereats', 'toast'].find(k => updates[k] && !/^https?:\/\//i.test(updates[k]));
+  if (badLink) {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+    err.textContent = 'Links need to start with https://. Please check: ' + updates[badLink]; err.classList.add('show'); return;
+  }
+  // .select() returns the rows that really changed: a blocked save comes back empty rather than as an error
+  let { data: saved, error } = await sb.from('listings').update(updates).eq('id', ownedListing.id).select('id');
+  if (!error && !saved?.length) error = { message: 'your account doesn’t have permission to edit this listing yet. Email ben@shoreworksnj.com and we’ll sort it out.' };
   btn.disabled = false; btn.textContent = 'Save Changes';
   if (error) { err.textContent = 'Could not save: ' + error.message; err.classList.add('show'); return; }
   Object.assign(ownedListing, updates);
@@ -431,6 +480,8 @@ async function submitOwnershipRequest() {
   btn.disabled = false; btn.textContent = 'Submit Request';
   if (error) { err.textContent = 'Could not submit: ' + error.message; err.classList.add('show'); return; }
 
+  fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ 'form-name': 'ownership-request-alert', business: document.getElementById('req-biz-name').textContent, name: meta.full_name || '', email: currentUser.email, note }).toString() }).catch(() => {});
   closeReqModal();
   showToast('Request sent! We\'ll review it within 24 hours.');
   await searchListings(); // refresh button states
@@ -461,7 +512,7 @@ async function init() {
     ownedListing = listings[0];
     show('claimed-section');
     fillEditForm(ownedListing);
-    document.getElementById('dash-sub').textContent = `Managing: ${ownedListing.bname}`;
+    document.getElementById('dash-sub').textContent = ownedListing.status === 'pending' ? `${ownedListing.bname} is waiting for our review. You can edit it in the meantime.` : `Managing: ${ownedListing.bname}`;
   } else {
     show('claim-section');
     document.getElementById('dash-sub').textContent = 'Claim your Shore Works listing to start managing it.';
