@@ -520,6 +520,8 @@ em{font-style:normal}
 .ai-logo{width:46px;height:46px;border-radius:10px;background:#F0EDE6;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:#1A6B8A;font-size:19px}
 .ai-logo img{width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}
 .ai-name{font-size:17px;font-weight:600;letter-spacing:-.02em;color:#0F1923;line-height:1.25}
+.ai-spot{display:inline-block;vertical-align:middle;margin:2px 0;font-size:11px;font-weight:600;letter-spacing:0;line-height:1;padding:5px 9px;border-radius:100px;background:#0D3D54;color:#7fd3d3}
+.ai-pick.top .ai-spot{background:rgba(255,255,255,.14);color:#fff}
 .ai-sub{font-size:12px;color:#3D4F5C;margin-top:2px}
 .ai-why{font-size:15px;font-weight:600;color:#1A6B8A;margin-bottom:.35rem;line-height:1.4}
 .ai-reason{font-size:14px;line-height:1.7;color:#2b3a44;max-width:68ch;overflow-wrap:anywhere}
@@ -1433,7 +1435,7 @@ async function runAI(q) {
       $('.ai-next').innerHTML = `
         ${m.follow_ups.length ? `<div class="ai-chips">${m.follow_ups.map(f => `<button data-ask="${aiEsc(f)}">${aiEsc(f)}</button>`).join('')}</div>` : ''}
         <form class="ai-refine"><input type="text" maxlength="300" aria-label="Refine your search" placeholder="Not quite right? Tell us more"><button type="submit">Refine</button></form>
-        <p class="ai-fine">Written by AI from each business’s Shore Works listing. Paid placement doesn’t affect these picks. Hours can change, so call ahead for holidays.</p>`;
+        <p class="ai-fine">Written by AI from each business’s Shore Works listing. Picks are chosen on fit, and Spotlight businesses, who pay for their placement, get a slight edge when two are equally good. Hours can change, so call ahead for holidays.</p>`;
     }
   };
 
@@ -1471,7 +1473,7 @@ function aiCard(e, m, top) {
     ...(m.matches || []).map(x => `<span><i class="ti ti-check"></i>${aiEsc(x)}</span>`)
   ].join('');
   return `<article class="ai-pick${top ? ' top' : ''}">
-    <div class="ai-head"><div class="ai-logo">${logo}</div><div><h3 class="ai-name">${aiEsc(e.bname)}</h3><p class="ai-sub">${aiEsc(e.service || cap(e.cat))} in ${aiEsc(e.town)}</p></div></div>
+    <div class="ai-head"><div class="ai-logo">${logo}</div><div><h3 class="ai-name">${aiEsc(e.bname)}${e.plan === 'spotlight' ? ' <span class="ai-spot">Spotlight</span>' : ''}</h3><p class="ai-sub">${aiEsc(e.service || cap(e.cat))} in ${aiEsc(e.town)}</p></div></div>
     ${m.headline ? `<p class="ai-why">${aiEsc(m.headline)}</p>` : ''}
     <p class="ai-reason">${aiEsc(m.reason)}</p>
     ${facts ? `<div class="ai-facts">${facts}</div>` : ''}
