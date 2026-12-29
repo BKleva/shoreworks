@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/favicon.svg">
 <title>Shore Works Catalog — South Jersey's AI-Powered Local Business Catalog</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="/owner-tools.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
@@ -565,6 +566,20 @@ em{font-style:normal}
   .spot-grid,.feat-grid,.ai-picks{gap:14px}
   .det-body{grid-template-columns:1fr 380px}
 }
+.logo-pick{display:flex;align-items:center;gap:16px;padding:14px;border:1.5px dashed #B9B3A6;border-radius:14px;background:#FDFAF6}
+.logo-pick.over{border-color:#1A6B8A;background:#EDF4F8}
+.lp-img{width:76px;height:76px;flex-shrink:0;border-radius:12px;background:#fff;border:1px solid #DDD8CE;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;color:#1A6B8A}
+.lp-img img{width:100%;height:100%;object-fit:contain}
+.logo-pick .lp-btn{display:inline-block;position:relative;margin:0;padding:10px 18px;border-radius:100px;background:#0D3D54;color:#fff;font:600 13px 'Geist',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.logo-pick .lp-btn input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.lp-btn:focus-within{outline:2px solid #4BB8B8;outline-offset:2px}
+.lp-x{background:none;border:0;padding:10px 8px;font:500 13px 'Geist',sans-serif;color:#9b2c2c;text-decoration:underline;cursor:pointer}
+.lp-note{font-size:12px;color:#4b5a65;margin-top:6px}
+.lp-err{font-size:13px;color:#B83030}
+.lp-err:empty{display:none}
+.more-info{display:flex;gap:12px;align-items:flex-start;background:#0D3D54;color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:1.5rem}
+.more-info i{font-size:22px;color:#7fdede;flex-shrink:0}
+.more-info p{font-size:14px;line-height:1.6;color:#fff}
 </style>
 <!-- Microsoft Clarity -->
 <script src="/consent.js" data-clarity="xbl5293v1c" defer></script>
@@ -731,6 +746,7 @@ em{font-style:normal}
     <input name="plan">
     <input name="location">
     <input name="contact">
+    <input name="appointments">
     <input name="email">
     <input name="status">
   </form>
@@ -744,6 +760,7 @@ em{font-style:normal}
       <div class="step active" id="su-step1">
         <p class="stitle">Tell us about your business</p>
         <p class="ssub">This is how you'll appear in the Shore Works directory.</p>
+        <div class="more-info"><i class="ti ti-sparkles"></i><p><strong>The more you add, the easier you are to find.</strong> Our AI matches customers to businesses using what’s in your listing, so details like your services, hours and what makes you different give it more reasons to recommend you.</p></div>
         <div class="plan-switcher" id="su-plan-switcher" style="display:none">
           <div class="plan-switch-btn active" id="psb-featured" onclick="switchPlan('featured')">
             <span class="psb-name">Featured</span>
@@ -756,6 +773,7 @@ em{font-style:normal}
         </div>
         <div id="su-planbar"></div>
         <div class="frow full"><div class="fg"><label class="flbl">Business name *</label><input class="finput" id="su-bname" type="text" placeholder="e.g. Shore Craft Builders"><span class="errmsg" id="e-bname"></span></div></div>
+        <div class="frow full"><div class="fg"><label class="flbl" for="su-website">Website <span style="color:#555;text-transform:none;font-weight:400">(optional)</span></label><input class="finput" id="su-website" type="text" inputmode="url" autocapitalize="none" placeholder="yourbusiness.com"></div></div>
         <div class="frow">
           <div class="fg"><label class="flbl">County *</label><select class="fsel" id="su-county"><option value="">Select…</option><option>Atlantic County</option><option>Cape May County</option></select><span class="errmsg" id="e-county"></span></div>
           <div class="fg"><label class="flbl">Town *</label><input class="finput" id="su-town" type="text" placeholder="e.g. Toms River"><span class="errmsg" id="e-town"></span></div>
@@ -775,15 +793,15 @@ em{font-style:normal}
         </div>
         <span class="errmsg" id="e-cat" style="display:block;margin-bottom:10px"></span>
         <div class="frow full"><div class="fg"><label class="flbl">Specific service <span style="color:#555;text-transform:none;font-weight:400">(optional)</span></label><input class="finput" id="su-service" type="text" placeholder="e.g. Wood-fired pizza, HVAC repair, wedding photography"></div></div>
-        <div class="frow full" id="su-descrow" style="display:none"><div class="fg"><label class="flbl">Business description</label><textarea class="fta" id="su-desc" placeholder="What makes your business special?"></textarea></div></div>
-        <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Logo URL <span style="color:#555">(optional — direct link to your logo image)</span></label><input class="finput" id="su-logo" type="url" placeholder="https://yourbusiness.com/logo.png"></div></div>
-        <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Website <span style="color:#555">(optional)</span></label><input class="finput" id="su-website" type="url" placeholder="https://yourbusiness.com"></div></div>
+        <div class="frow full" id="su-descrow" style="display:none"><div class="fg"><label class="flbl">Business description</label><textarea class="fta" id="su-desc" placeholder="What do you offer, who is it for, and what makes you different? A few sentences helps our AI recommend you."></textarea></div></div>
+        <div class="frow full"><div class="fg"><p style="font-size:12px;color:#333;margin-bottom:5px">Logo <span style="color:#555">(optional)</span></p><div class="logo-pick" id="su-logo"></div></div></div>
         <div class="frow">
           <div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Instagram <span style="color:#555">(optional)</span></label><input class="finput" id="su-instagram" type="url" placeholder="https://instagram.com/yourbusiness"></div>
           <div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Facebook <span style="color:#555">(optional)</span></label><input class="finput" id="su-facebook" type="url" placeholder="https://facebook.com/yourbusiness"></div>
         </div>
         <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">TikTok <span style="color:#555">(optional)</span></label><input class="finput" id="su-tiktok" type="url" placeholder="https://tiktok.com/@yourbusiness"></div></div>
-        <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Order / booking URL <span style="color:#555">(optional)</span></label><input class="finput" id="su-orderurl" type="url" placeholder="e.g. your own booking or ordering page"></div></div>
+        <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Online ordering URL <span style="color:#555">(optional)</span></label><input class="finput" id="su-orderurl" type="url" placeholder="e.g. your own ordering page"></div></div>
+        <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Appointments URL <span style="color:#555">(optional)</span></label><input class="finput" id="su-appturl" type="url" placeholder="e.g. your Square, Vagaro, Booksy or Calendly booking page"></div></div>
         <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Reservations URL <span style="color:#555">(optional)</span></label><input class="finput" id="su-reserveurl" type="url" placeholder="e.g. OpenTable, Resy, or your own reservations page"></div></div>
         <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Membership URL <span style="color:#555">(optional)</span></label><input class="finput" id="su-memberurl" type="url" placeholder="e.g. members.yourbusiness.com"></div></div>
         <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px">Ordering platforms <span style="font-weight:400;text-transform:none;color:#aaa">(dining only)</span></div>
@@ -792,8 +810,6 @@ em{font-style:normal}
           <div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">UberEats <span style="color:#555">(optional)</span></label><input class="finput" id="su-ubereats" type="url" placeholder="ubereats.com/…"></div>
         </div>
         <div class="frow full"><div class="fg"><label style="font-size:12px;color:#333;display:block;margin-bottom:5px">Toast <span style="color:#555">(optional)</span></label><input class="finput" id="su-toast" type="url" placeholder="toasttab.com/…"></div></div>
-        <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px">Search keywords <span style="font-weight:400;text-transform:none;color:#aaa">(optional)</span></div>
-        <div class="frow full"><div class="fg"><input class="finput" id="su-tags" type="text" placeholder="e.g. pizza, outdoor seating, family-friendly, BYOB"><span style="font-size:11px;color:#888;margin-top:4px;display:block">Comma-separated words customers might search for when looking for you</span></div></div>
         <div class="form-actions"><span class="btn btn-pri" onclick="su1()">Continue <i class="ti ti-arrow-right"></i></span></div>
       </div>
       <div class="step" id="su-step2">
@@ -1270,6 +1286,7 @@ function allLinks(e, stop) {
     e.cat==='dining'&&e.ubereats ? `<a href="${e.ubereats}" class="order-link ue" target="_blank" ${s}>UberEats</a>` : '',
     e.cat==='dining'&&e.toast   ? `<a href="${e.toast}" class="order-link ts" target="_blank" ${s}>Toast</a>` : '',
     e.order_url   ? `<a href="${e.order_url}" class="order-link" target="_blank" ${s}>Order / Book</a>` : '',
+    e.appointment_url ? `<a href="${esc(e.appointment_url)}" class="order-link" target="_blank" ${s}>Appointments</a>` : '',
     e.reserve_url ? `<a href="${e.reserve_url}" class="order-link" target="_blank" ${s}>Reservations</a>` : '',
     e.member_url  ? `<a href="${e.member_url}" class="order-link" target="_blank" ${s}>Membership</a>` : '',
     e.instagram ? `<a href="${e.instagram}" class="social-link ig" target="_blank" ${s}><i class="ti ti-brand-instagram"></i> Instagram</a>` : '',
@@ -1463,8 +1480,8 @@ async function runAI(q) {
 }
 
 function aiCard(e, m, top) {
-  const order = aiUrl(e.order_url) || aiUrl(e.reserve_url) || aiUrl(e.toast) || aiUrl(e.doordash) || aiUrl(e.ubereats);
-  const label = aiUrl(e.order_url) ? 'Order or book' : aiUrl(e.reserve_url) ? 'Reserve' : 'Order online';
+  const order = aiUrl(e.order_url) || aiUrl(e.appointment_url) || aiUrl(e.reserve_url) || aiUrl(e.toast) || aiUrl(e.doordash) || aiUrl(e.ubereats);
+  const label = aiUrl(e.order_url) ? 'Order or book' : aiUrl(e.appointment_url) ? 'Book appointment' : aiUrl(e.reserve_url) ? 'Reserve' : 'Order online';
   const logo = e.logo ? `<img src="${aiEsc(e.logo)}" alt="">` : `<i class="ti ${CATI[e.cat] || 'ti-building'}"></i>`;
   const facts = [
     m.open && m.open.text ? `<span class="is-${aiEsc(m.open.state)}"><i class="ti ti-clock"></i>${aiEsc(m.open.text)}</span>` : '',
@@ -1830,6 +1847,18 @@ function switchPlan(plan) {
   updatePlanUI(plan);
 }
 
+let suLogo = null, suWords = null;
+// Starts writing the search keywords while the owner reviews, so submitting stays quick
+async function prepareKeywords() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const v = id => document.getElementById(id).value.trim();
+  const biz = { bname: v('su-bname'), cat: selCat, service: v('su-service'), town: v('su-town'), description: v('su-desc'), hours: v('su-hours') };
+  const key = JSON.stringify(biz);
+  if (suWords?.key !== key) suWords = { key, tags: OwnerTools.keywords(session.access_token, biz) };
+  return suWords.tags;
+}
+
 async function startSignup(plan) {
 
   // Require sign-in before listing
@@ -1842,10 +1871,14 @@ async function startSignup(plan) {
 
   selPlan = plan; selCat = '';
   document.querySelectorAll('.cat-opt').forEach(b => b.classList.remove('sel'));
-  ['su-bname','su-county','su-town','su-address','su-service','su-logo','su-website','su-instagram','su-facebook','su-tiktok','su-orderurl','su-reserveurl','su-memberurl','su-doordash','su-ubereats','su-toast','su-tags','su-fname','su-lname','su-email','su-phone','su-hours','su-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['su-bname','su-county','su-town','su-address','su-service','su-website','su-instagram','su-facebook','su-tiktok','su-orderurl','su-appturl','su-reserveurl','su-memberurl','su-doordash','su-ubereats','su-toast','su-fname','su-lname','su-email','su-phone','su-hours','su-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     ['e-bname','e-county','e-town','e-cat','e-fname','e-lname','e-email','e-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
   document.getElementById('rv-alert').innerHTML = '';
+  (suLogo ||= OwnerTools.logoPicker(document.getElementById('su-logo'))).set('');
   document.getElementById('su-descrow').style.display = 'grid';
+  const known = session.user?.user_metadata || {};
+  document.getElementById('su-bname').value = known.business_name || '';
+  document.getElementById('su-website').value = known.website || '';
   const switcher = document.getElementById('su-plan-switcher');
   if (switcher) switcher.style.display = 'grid';
   updatePlanUI(plan);
@@ -1903,6 +1936,7 @@ function su2() {
   document.getElementById('rv-email').textContent   = em;
   document.getElementById('rv-phone').textContent   = document.getElementById('su-phone').value.trim();
   goSuStep(3);
+  prepareKeywords();
 }
 
 async function submitSu() {
@@ -1910,6 +1944,18 @@ async function submitSu() {
   btn.textContent = 'Submitting…';
   btn.style.pointerEvents = 'none';
   const price = annual ? PRICES[selPlan].a : PRICES[selPlan].m;
+  const { data: { session } } = await sb.auth.getSession();
+  const stop = msg => {
+    document.getElementById('rv-alert').innerHTML = `<p style="color:#B83030;font-size:13px;margin-top:8px"><i class="ti ti-alert-circle"></i> ${aiEsc(msg)}</p>`;
+    btn.innerHTML = '<i class="ti ti-check"></i> Submit listing'; btn.style.pointerEvents = '';
+  };
+  if (!session) return stop('You’ve been signed out. Please sign in again in another tab, then submit.');
+  let logo = '', tags = '';
+  try { [logo, tags] = await Promise.all([suLogo.upload(session.access_token), prepareKeywords()]); }
+  catch (e) { return stop(e.message); }
+  // Listings have their own appointments link once the database has that column; until then it uses the Order / Book spot
+  const appt = document.getElementById('su-appturl').value.trim(), order = document.getElementById('su-orderurl').value.trim();
+  const hasAppt = db.some(e => 'appointment_url' in e);
   const entry = {
     id:          Date.now(),
     bname:       document.getElementById('su-bname').value.trim(),
@@ -1922,18 +1968,19 @@ async function submitSu() {
     lname:       document.getElementById('su-lname').value.trim(),
     email:       document.getElementById('su-email').value.trim(),
     phone:       document.getElementById('su-phone').value.trim(),
-    logo:        document.getElementById('su-logo').value.trim(),
+    logo,
     website:     document.getElementById('su-website').value.trim(),
     instagram:   document.getElementById('su-instagram').value.trim(),
     facebook:    document.getElementById('su-facebook').value.trim(),
     tiktok:      document.getElementById('su-tiktok').value.trim(),
-    order_url:   document.getElementById('su-orderurl').value.trim(),
+    order_url:   order || (hasAppt ? '' : appt),
+    ...(hasAppt ? { appointment_url: appt } : {}),
     reserve_url: document.getElementById('su-reserveurl').value.trim(),
     member_url:  document.getElementById('su-memberurl').value.trim(),
     doordash:    document.getElementById('su-doordash').value.trim(),
     ubereats:    document.getElementById('su-ubereats').value.trim(),
     toast:       document.getElementById('su-toast').value.trim(),
-    search_tags: document.getElementById('su-tags').value.trim(),
+    search_tags: tags,
     description: document.getElementById('su-desc').value.trim(),
     hours:       document.getElementById('su-hours').value.trim(),
     billing:     price === 0 ? 'free' : (annual ? 'annual' : 'monthly'),
@@ -1941,8 +1988,8 @@ async function submitSu() {
     status:      'pending',
     submitted:   new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
   };
+  for (const k of ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'appointment_url', 'reserve_url', 'member_url', 'doordash', 'ubereats', 'toast']) if (entry[k]) entry[k] = OwnerTools.link(entry[k]);
   // Tie the listing to the signed-in account, so its owner can edit it from My Listing
-  const { data: { session } } = await sb.auth.getSession();
   const save = row => sb.from('listings').insert([row]).select().single();
   let { data, error } = await save({ ...entry, owner_id: session?.user?.id || null });
   if (error && error.code === '42501') ({ data, error } = await save(entry)); // database rules don't allow setting the owner here
@@ -1964,6 +2011,7 @@ async function submitSu() {
       location: `${data.town}, ${data.county}`,
       contact: `${data.fname} ${data.lname}`,
       email: data.email,
+      appointments: appt,
       status: data.status
     }).toString()
   }).catch(() => {});

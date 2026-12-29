@@ -152,6 +152,11 @@ em{font-style:normal}
       </div>
     </div>
     <div class="fld">
+      <label for="up-web">Business Website <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input type="text" inputmode="url" autocapitalize="none" id="up-web" placeholder="yourbusiness.com" autocomplete="url">
+    </div>
+    <p style="font-size:13px;line-height:1.55;color:#0D3D54;background:#EDF4F8;border-radius:11px;padding:11px 13px;margin-bottom:1rem"><i class="ti ti-sparkles"></i> The more you tell us about your business, the better our AI can match you with customers.</p>
+    <div class="fld">
       <label>Email</label>
       <input type="email" id="up-email" placeholder="you@example.com" autocomplete="email">
     </div>
@@ -192,7 +197,7 @@ em{font-style:normal}
 <!-- Emails Shore Works when someone creates an account (Netlify form notification) -->
 <form name="new-account-alert" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input type="hidden" name="form-name" value="new-account-alert">
-  <input name="bot-field"><input name="name"><input name="business"><input name="email">
+  <input name="bot-field"><input name="name"><input name="business"><input name="website"><input name="email">
 </form>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -298,6 +303,7 @@ async function saveNewPw() {
 async function signUp() {
   const name = document.getElementById('up-name').value.trim();
   const biz = document.getElementById('up-biz').value.trim();
+  const web = document.getElementById('up-web').value.trim();
   const email = document.getElementById('up-email').value.trim();
   const pass = document.getElementById('up-pass').value;
   const err = document.getElementById('up-err');
@@ -309,14 +315,14 @@ async function signUp() {
   const { data: signUpData, error } = await sb.auth.signUp({
     email,
     password: pass,
-    options: { emailRedirectTo: confirmUrl(), data: { full_name: name, business_name: biz || null, plan: selectedPlan } }
+    options: { emailRedirectTo: confirmUrl(), data: { full_name: name, business_name: biz || null, website: web || null, plan: selectedPlan } }
   });
   if (error) { setLoading('up-btn', false); err.textContent = error.message; err.classList.add('show'); return; }
 
   // Supabase answers normally for an email that already has an account, with no identities; only alert for new ones
   if (signUpData?.user?.identities?.length) {
     fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ 'form-name': 'new-account-alert', name, business: biz, email }).toString() }).catch(() => {});
+      body: new URLSearchParams({ 'form-name': 'new-account-alert', name, business: biz, website: web, email }).toString() }).catch(() => {});
   }
 
   if (selectedPlan === 'spotlight') {

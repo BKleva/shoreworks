@@ -128,6 +128,17 @@ body{font-family:'Geist',sans-serif;color:#1a1a1a;background:#EDE5D4;font-size:1
   .result-item{flex-direction:column;align-items:flex-start}
 }
 em{font-style:normal}
+.logo-pick{display:flex;align-items:center;gap:16px;padding:14px;border:1.5px dashed #B9B3A6;border-radius:14px;background:#FDFAF6}
+.logo-pick.over{border-color:#1A6B8A;background:#EDF4F8}
+.lp-img{width:76px;height:76px;flex-shrink:0;border-radius:12px;background:#fff;border:1px solid #DDD8CE;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;color:#1A6B8A}
+.lp-img img{width:100%;height:100%;object-fit:contain}
+.logo-pick .lp-btn{display:inline-block;position:relative;margin:0;padding:10px 18px;border-radius:100px;background:#0D3D54;color:#fff;font:600 13px 'Geist',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.logo-pick .lp-btn input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.lp-btn:focus-within{outline:2px solid #4BB8B8;outline-offset:2px}
+.lp-x{background:none;border:0;padding:10px 8px;font:500 13px 'Geist',sans-serif;color:#9b2c2c;text-decoration:underline;cursor:pointer}
+.lp-note{font-size:12px;color:#4b5a65;margin-top:6px}
+.lp-err{font-size:13px;color:#B83030}
+.lp-err:empty{display:none}
 </style>
 </head>
 <body>
@@ -178,6 +189,9 @@ em{font-style:normal}
           <div class="alert alert-err" id="edit-err"></div>
           <div class="alert alert-ok" id="edit-ok"></div>
 
+          <div class="section-title">Logo</div>
+          <div class="logo-pick" id="e-logo" style="margin-bottom:1.25rem"></div>
+
           <div class="section-title">Contact &amp; Hours</div>
           <div class="fld-row">
             <div class="fld">
@@ -186,7 +200,7 @@ em{font-style:normal}
             </div>
             <div class="fld">
               <label>Website</label>
-              <input type="url" id="e-website" placeholder="https://…">
+              <input type="text" inputmode="url" autocapitalize="none" id="e-website" placeholder="https://…">
             </div>
           </div>
           <div class="fld">
@@ -213,35 +227,30 @@ em{font-style:normal}
           <div class="fld-row">
             <div class="fld">
               <label>Instagram URL</label>
-              <input type="url" id="e-ig" placeholder="https://instagram.com/…">
+              <input type="text" inputmode="url" autocapitalize="none" id="e-ig" placeholder="https://instagram.com/…">
             </div>
             <div class="fld">
               <label>Facebook URL</label>
-              <input type="url" id="e-fb" placeholder="https://facebook.com/…">
+              <input type="text" inputmode="url" autocapitalize="none" id="e-fb" placeholder="https://facebook.com/…">
             </div>
           </div>
           <div class="fld">
             <label>TikTok URL</label>
-            <input type="url" id="e-tiktok" placeholder="https://tiktok.com/@…">
+            <input type="text" inputmode="url" autocapitalize="none" id="e-tiktok" placeholder="https://tiktok.com/@…">
           </div>
 
           <div class="section-title">Ordering &amp; Booking Links</div>
           <div class="fld-row">
-            <div class="fld"><label>Order or booking page</label><input type="url" id="e-order" placeholder="https://…"></div>
-            <div class="fld"><label>Reservations</label><input type="url" id="e-reserve" placeholder="https://…"></div>
+            <div class="fld"><label>Order or booking page</label><input type="text" inputmode="url" autocapitalize="none" id="e-order" placeholder="https://…"></div>
+            <div class="fld"><label>Reservations</label><input type="text" inputmode="url" autocapitalize="none" id="e-reserve" placeholder="https://…"></div>
           </div>
+          <div class="fld" id="appt-row" style="display:none"><label>Appointments</label><input type="text" inputmode="url" autocapitalize="none" id="e-appt" placeholder="https://…"></div>
           <div class="fld-row">
-            <div class="fld"><label>DoorDash</label><input type="url" id="e-doordash" placeholder="https://…"></div>
-            <div class="fld"><label>Uber Eats</label><input type="url" id="e-ubereats" placeholder="https://…"></div>
+            <div class="fld"><label>DoorDash</label><input type="text" inputmode="url" autocapitalize="none" id="e-doordash" placeholder="https://…"></div>
+            <div class="fld"><label>Uber Eats</label><input type="text" inputmode="url" autocapitalize="none" id="e-ubereats" placeholder="https://…"></div>
           </div>
-          <div class="fld"><label>Toast</label><input type="url" id="e-toast" placeholder="https://…"></div>
+          <div class="fld"><label>Toast</label><input type="text" inputmode="url" autocapitalize="none" id="e-toast" placeholder="https://…"></div>
 
-          <div class="section-title">Search</div>
-          <div class="fld">
-            <label>Search keywords</label>
-            <input type="text" id="e-tags" placeholder="e.g. pizza, outdoor seating, BYOB">
-            <div class="fld-hint">Comma-separated words customers might search for</div>
-          </div>
           <div class="fld">
             <label>Public email</label>
             <input type="email" id="e-email" placeholder="contact@yourbusiness.com">
@@ -301,6 +310,7 @@ em{font-style:normal}
   <input name="bot-field"><input name="business"><input name="name"><input name="email"><input name="note">
 </form>
 
+<script src="/owner-tools.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPA_URL = 'https://gjhkjtmnpckcpnnnqtbx.supabase.co';
@@ -309,6 +319,7 @@ const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 let currentUser = null;
 let ownedListing = null;
+let logoPick = null;
 
 function show(id) { document.getElementById(id).style.display = ''; }
 function hide(id) { document.getElementById(id).style.display = 'none'; }
@@ -341,7 +352,9 @@ function fillEditForm(listing) {
   document.getElementById('e-doordash').value = listing.doordash || '';
   document.getElementById('e-ubereats').value = listing.ubereats || '';
   document.getElementById('e-toast').value = listing.toast || '';
-  document.getElementById('e-tags').value = listing.search_tags || '';
+  (logoPick ||= OwnerTools.logoPicker(document.getElementById('e-logo'))).set(listing.logo);
+  document.getElementById('appt-row').style.display = 'appointment_url' in listing ? '' : 'none';
+  document.getElementById('e-appt').value = listing.appointment_url || '';
 
   const statRow = document.getElementById('stat-row');
   const plan = listing.plan || 'local';
@@ -375,12 +388,22 @@ async function saveListing() {
     doordash: document.getElementById('e-doordash').value.trim() || null,
     ubereats: document.getElementById('e-ubereats').value.trim() || null,
     toast: document.getElementById('e-toast').value.trim() || null,
-    search_tags: document.getElementById('e-tags').value.trim() || null,
   };
-  const badLink = ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'doordash', 'ubereats', 'toast'].find(k => updates[k] && !/^https?:\/\//i.test(updates[k]));
+  if ('appointment_url' in ownedListing) updates.appointment_url = document.getElementById('e-appt').value.trim() || null;
+  for (const k of ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'appointment_url', 'doordash', 'ubereats', 'toast']) if (updates[k]) updates[k] = OwnerTools.link(updates[k]);
+  const badLink = ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'appointment_url', 'doordash', 'ubereats', 'toast'].find(k => updates[k] && !/^https?:\/\//i.test(updates[k]));
   if (badLink) {
     btn.disabled = false; btn.textContent = 'Save Changes';
     err.textContent = 'Links need to start with https://. Please check: ' + updates[badLink]; err.classList.add('show'); return;
+  }
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    updates.logo = await logoPick.upload(session?.access_token) || null;
+    // Fill in search keywords for listings that never had any
+    if (!ownedListing.search_tags) updates.search_tags = await OwnerTools.keywords(session?.access_token, { ...ownedListing, ...updates });
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+    err.textContent = e.message; err.classList.add('show'); return;
   }
   // .select() returns the rows that really changed: a blocked save comes back empty rather than as an error
   let { data: saved, error } = await sb.from('listings').update(updates).eq('id', ownedListing.id).select('id');

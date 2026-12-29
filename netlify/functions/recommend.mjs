@@ -14,7 +14,7 @@ const SUPABASE_URL = 'https://gjhkjtmnpckcpnnnqtbx.supabase.co';
 // Public key, the same one the site itself ships. It can only read active listings.
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqaGtqdG1ucGNrY3Bubm5xdGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5OTc2OTMsImV4cCI6MjA5NTU3MzY5M30.iukNPG3C1hvY6WeLrXta898i5OVNN50A48BbfWej4v8';
 // "plan" is only used to break ties in favour of Spotlight businesses. The page labels those picks and says so in the fine print.
-const COLUMNS = 'id,plan,bname,county,town,cat,service,tagline,description,hours,search_tags,highlights,address,multi_loc,extra_locations,phone,website,order_url,reserve_url,member_url,doordash,ubereats,toast';
+const COLUMNS = '*'; // so new columns work without a change here; only the fields describe() picks are used
 const MAX_QUERY = 300;
 const DAILY_LIMIT = Number(process.env.RECOMMEND_DAILY_LIMIT) || 150;
 
@@ -108,7 +108,7 @@ async function loadListings() {
 // Only details that stay the same between searches go here, so the catalog can be cached by the API.
 function describe(e, i) {
   const how = [e.doordash && 'DoorDash', e.ubereats && 'Uber Eats', e.toast && 'Toast online ordering', e.order_url && 'order or book online',
-    e.reserve_url && 'online reservations', e.member_url && 'memberships', e.phone && 'phone', e.website && 'website'].filter(Boolean);
+    e.appointment_url && 'online appointments', e.reserve_url && 'online reservations', e.member_url && 'memberships', e.phone && 'phone', e.website && 'website'].filter(Boolean);
   const more = (e.extra_locations || []).map((l) => clean([l.label, l.address].filter(Boolean).join(' '), 160)).filter(Boolean);
   const hl = (e.highlights || []).map((h) => clean(`${h.title || ''}: ${h.text || ''}`, 400)).filter((x) => x.length > 2);
   return [
