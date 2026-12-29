@@ -355,6 +355,7 @@ function fillEditForm(listing) {
   (logoPick ||= OwnerTools.logoPicker(document.getElementById('e-logo'))).set(listing.logo);
   document.getElementById('appt-row').style.display = 'appointment_url' in listing ? '' : 'none';
   document.getElementById('e-appt').value = listing.appointment_url || '';
+  OwnerTools.fillLinks();
 
   const statRow = document.getElementById('stat-row');
   const plan = listing.plan || 'local';
@@ -390,7 +391,7 @@ async function saveListing() {
     toast: document.getElementById('e-toast').value.trim() || null,
   };
   if ('appointment_url' in ownedListing) updates.appointment_url = document.getElementById('e-appt').value.trim() || null;
-  for (const k of ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'appointment_url', 'doordash', 'ubereats', 'toast']) if (updates[k]) updates[k] = OwnerTools.link(updates[k]);
+  for (const k of ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'appointment_url', 'doordash', 'ubereats', 'toast']) if (updates[k]) updates[k] = OwnerTools.link(updates[k]) || null;
   const badLink = ['website', 'instagram', 'facebook', 'tiktok', 'order_url', 'reserve_url', 'appointment_url', 'doordash', 'ubereats', 'toast'].find(k => updates[k] && !/^https?:\/\//i.test(updates[k]));
   if (badLink) {
     btn.disabled = false; btn.textContent = 'Save Changes';

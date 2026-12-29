@@ -64,20 +64,46 @@ const OwnerTools = (() => {
       return (r.ok && (await r.json()).tags) || basic;
     } catch { return basic; }
   }
-  // People type "mybiz.com"; links need the https:// part
-  const link = v => { v = String(v || '').trim().replace(/^(?:https?:\/\/)+(?=https?:\/\/)/i, ''); if (/^https?:\/\/$/i.test(v)) v = ''; return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : /^[^\s/]+\.[^\s]{2,}$/.test(v) ? 'https://' + v : v; };
-  // Link boxes start with https:// already filled in: tap and type the rest, or paste a full address over it.
+  // Link boxes come with the start of the address already typed in, so owners only add their page name.
   const isLink = el => el.matches?.('input[inputmode="url"]');
+  const STARTS = [
+    [/instagram|-ig$/, 'https://instagram.com/'], [/facebook|-fb$/, 'https://facebook.com/'], [/tiktok/, 'https://tiktok.com/@'],
+    [/doordash/, 'https://doordash.com/store/'], [/ubereats/, 'https://ubereats.com/store/'], [/toast/, 'https://toasttab.com/']];
+  const startOf = el => STARTS.find(([re]) => re.test(el.id))?.[1] || 'https://';
+  const noSite = /^https?:\/\/(www\.)?((instagram|facebook|tiktok|toasttab)\.com\/?@?|(doordash|ubereats)\.com(\/store)?\/?)?$/i; // nothing filled in after the start
+
+  // Tidies a typed or pasted link. A box nobody filled in counts as empty.
+  function link(v) {
+    v = String(v || '').trim().replace(/^https?:\/\/.*?(?=https?:\/\/)/i, m => /[?#]/.test(m) ? m : ''); // a full address pasted after the start
+    if (noSite.test(v)) return '';
+    return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : /^[^\s/]+\.[^\s]{2,}$/.test(v) ? 'https://' + v : v;
+  }
+  // The same, knowing which box it is: "@mybiz", "mybiz" and "instagram.com/mybiz" all become the full address
+  function tidy(el) {
+    const start = startOf(el), site = start.replace(/^https:\/\/|\/.*$/g, '');
+    let v = el.value.trim();
+    if (site) {
+      const typed = v.toLowerCase().startsWith(start.toLowerCase()) ? v.slice(start.length) : /:\/\//.test(v) ? null : v;
+      if (typed !== null && !/https?:\/\//i.test(typed)) {
+        const rest = typed.replace(/^\/+/, '');
+        v = new RegExp('^(www\\.|m\\.)?' + site.replace('.', '\\.') + '/', 'i').test(rest) ? 'https://' + rest : start + rest.replace(/^@+/, '');
+      }
+    }
+    el.value = link(v) || start;
+  }
+  function fillLinks(root = document) { root.querySelectorAll('input[inputmode="url"]').forEach(el => { if (!el.value.trim()) el.value = startOf(el); }); }
+
   document.addEventListener('focusin', e => {
     const el = e.target;
-    if (!isLink(el) || el.value) return;
-    el.value = 'https://';
-    requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
+    if (!isLink(el)) return;
+    if (!el.value) el.value = startOf(el);
+    if (el.value === startOf(el)) requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length)); // ready to type at the end
   });
-  document.addEventListener('input', e => { // a pasted full address would otherwise read https://https://…
+  document.addEventListener('input', e => { // pasting a full address replaces the start instead of doubling it
     const el = e.target;
-    if (isLink(el) && /^https?:\/\/\s*https?:\/\//i.test(el.value)) el.value = el.value.replace(/^https?:\/\/\s*/i, '');
+    if (isLink(el) && /^https?:\/\/[^?#]*https?:\/\//i.test(el.value)) el.value = el.value.replace(/^https?:\/\/[^?#]*?(?=https?:\/\/)/i, '');
   });
-  document.addEventListener('focusout', e => { if (isLink(e.target)) e.target.value = link(e.target.value); });
-  return { logoPicker, keywords, link };
+  document.addEventListener('focusout', e => { if (isLink(e.target)) tidy(e.target); });
+  document.addEventListener('DOMContentLoaded', () => fillLinks());
+  return { logoPicker, keywords, link, fillLinks };
 })();

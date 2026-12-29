@@ -1896,6 +1896,7 @@ async function startSignup(plan) {
   const known = session.user?.user_metadata || {};
   document.getElementById('su-bname').value = known.business_name || '';
   document.getElementById('su-website').value = known.website || '';
+  OwnerTools.fillLinks();
   const switcher = document.getElementById('su-plan-switcher');
   if (switcher) switcher.style.display = 'grid';
   updatePlanUI(plan);
