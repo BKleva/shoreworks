@@ -153,7 +153,7 @@ em{font-style:normal}
     </div>
     <div class="fld">
       <label for="up-web">Business Website <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
-      <input type="text" inputmode="url" autocapitalize="none" id="up-web" placeholder="yourbusiness.com" autocomplete="url">
+      <input type="text" inputmode="url" autocapitalize="none" id="up-web" placeholder="https://yourbusiness.com" autocomplete="url">
     </div>
     <p style="font-size:13px;line-height:1.55;color:#0D3D54;background:#EDF4F8;border-radius:11px;padding:11px 13px;margin-bottom:1rem"><i class="ti ti-sparkles"></i> The more you tell us about your business, the better our AI can match you with customers.</p>
     <div class="fld">
@@ -200,6 +200,7 @@ em{font-style:normal}
   <input name="bot-field"><input name="name"><input name="business"><input name="website"><input name="email">
 </form>
 
+<script src="/owner-tools.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPA_URL = 'https://gjhkjtmnpckcpnnnqtbx.supabase.co';
@@ -303,7 +304,7 @@ async function saveNewPw() {
 async function signUp() {
   const name = document.getElementById('up-name').value.trim();
   const biz = document.getElementById('up-biz').value.trim();
-  const web = document.getElementById('up-web').value.trim();
+  const web = OwnerTools.link(document.getElementById('up-web').value);
   const email = document.getElementById('up-email').value.trim();
   const pass = document.getElementById('up-pass').value;
   const err = document.getElementById('up-err');

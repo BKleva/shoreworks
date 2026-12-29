@@ -65,6 +65,19 @@ const OwnerTools = (() => {
     } catch { return basic; }
   }
   // People type "mybiz.com"; links need the https:// part
-  const link = v => { v = String(v || '').trim(); return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : /^[^\s/]+\.[^\s]{2,}$/.test(v) ? 'https://' + v : v; };
+  const link = v => { v = String(v || '').trim().replace(/^(?:https?:\/\/)+(?=https?:\/\/)/i, ''); if (/^https?:\/\/$/i.test(v)) v = ''; return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : /^[^\s/]+\.[^\s]{2,}$/.test(v) ? 'https://' + v : v; };
+  // Link boxes start with https:// already filled in: tap and type the rest, or paste a full address over it.
+  const isLink = el => el.matches?.('input[inputmode="url"]');
+  document.addEventListener('focusin', e => {
+    const el = e.target;
+    if (!isLink(el) || el.value) return;
+    el.value = 'https://';
+    requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
+  });
+  document.addEventListener('input', e => { // a pasted full address would otherwise read https://https://…
+    const el = e.target;
+    if (isLink(el) && /^https?:\/\/\s*https?:\/\//i.test(el.value)) el.value = el.value.replace(/^https?:\/\/\s*/i, '');
+  });
+  document.addEventListener('focusout', e => { if (isLink(e.target)) e.target.value = link(e.target.value); });
   return { logoPicker, keywords, link };
 })();
