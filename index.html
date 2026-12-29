@@ -50,6 +50,8 @@ div,p,span,h1,h2,h3,h4,label,li,td,th,a{color:inherit}
 .sdrop-name{font-size:13px;font-weight:600;color:#0F1923}
 .sdrop-sub{font-size:11px;color:#888;margin-top:1px}
 .search-bar input{flex:1;background:transparent;border:none;padding:11px 18px;color:#fff;font-size:13px;font-family:'Geist',sans-serif;outline:none}
+.search-bar input{appearance:none;-webkit-appearance:none}
+.search-bar input::-webkit-search-cancel-button,.search-bar input::-webkit-search-decoration{display:none}
 .search-bar input::placeholder{color:rgba(255,255,255,.35)}
 .search-btn-el{background:#4BB8B8;border:none;padding:0 22px;color:#0D3D54;font-size:12px;font-weight:600;cursor:pointer;font-family:'Geist',sans-serif;white-space:nowrap}
 .hero-filter-lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:600;margin-bottom:7px;display:block}
@@ -617,7 +619,7 @@ em{font-style:normal}
   <div id="sticky-search">
     <div id="sticky-search-inner">
       <div class="search-bar">
-        <input type="text" id="stickySearch" placeholder="What are you looking for?" aria-label="What are you looking for?" maxlength="300" enterkeyhint="search" autocomplete="off">
+        <input type="search" name="q" id="stickySearch" placeholder="What are you looking for?" aria-label="What are you looking for?" maxlength="300" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
         <button class="search-btn-el" onclick="askAI()">Find it</button>
       </div>
     </div>
@@ -646,7 +648,7 @@ em{font-style:normal}
       <div class="hero-right">
         <div class="search-wrap">
           <div class="search-bar">
-            <input type="text" id="dirSearch" placeholder="Try “a sandwich close by”" aria-label="What are you looking for?" maxlength="300" enterkeyhint="search" oninput="aiActive=false;var s=document.getElementById('stickySearch');if(s)s.value=this.value;suggestDir();renderDir()" autocomplete="off">
+            <input type="search" name="q" id="dirSearch" placeholder="Try “a sandwich close by”" aria-label="What are you looking for?" maxlength="300" enterkeyhint="search" oninput="aiActive=false;var s=document.getElementById('stickySearch');if(s)s.value=this.value;suggestDir();renderDir()" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
             <button class="search-btn-el" onclick="askAI()">Find it</button>
           </div>
           <div class="search-drop" id="searchDrop"></div>
@@ -1099,7 +1101,8 @@ em{font-style:normal}
   </div>
 </div>
 
-<!-- AUTH MODAL -->
+<!-- AUTH MODAL: kept in a template so browsers do not offer saved passwords in the search bar -->
+<template id="auth-tpl">
 <div id="auth-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center">
   <div style="background:#fff;border-radius:20px;padding:2.5rem;width:100%;max-width:380px;margin:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,.25)">
     <div style="margin-bottom:1.5rem">
@@ -1121,6 +1124,7 @@ em{font-style:normal}
     </div>
   </div>
 </div>
+</template>
 
 <script>
 // ============================================================
@@ -1448,7 +1452,7 @@ async function runAI(q) {
       aiHistory.push({ q, picks: picked });
       $('.ai-next').innerHTML = `
         ${m.follow_ups.length ? `<div class="ai-chips">${m.follow_ups.map(f => `<button data-ask="${aiEsc(f)}">${aiEsc(f)}</button>`).join('')}</div>` : ''}
-        <form class="ai-refine"><input type="text" maxlength="300" aria-label="Refine your search" placeholder="Not quite right? Tell us more"><button type="submit">Refine</button></form>
+        <form class="ai-refine"><input type="search" name="q" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="300" aria-label="Refine your search" placeholder="Not quite right? Tell us more"><button type="submit">Refine</button></form>
         <p class="ai-fine">Written by AI from each business’s Shore Works listing. Picks are chosen on fit, and Spotlight businesses, who pay for their placement, get a slight edge when two are equally good. Hours can change, so call ahead for holidays.</p>`;
     }
   };
@@ -2413,6 +2417,7 @@ function updateAdminUI() {
 }
 
 function openAuthModal() {
+  if (!document.getElementById('auth-modal')) document.body.append(document.getElementById('auth-tpl').content.cloneNode(true));
   const m = document.getElementById('auth-modal');
   m.style.display = 'flex';
   document.getElementById('auth-email').value    = '';
@@ -2421,7 +2426,7 @@ function openAuthModal() {
 }
 
 function closeAuthModal() {
-  document.getElementById('auth-modal').style.display = 'none';
+  document.getElementById('auth-modal')?.remove();
 }
 
 async function doLogin() {
