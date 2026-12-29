@@ -555,13 +555,7 @@ em{font-style:normal}
 }
 </style>
 <!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xbl5293v1c");
-</script>
+<script src="/consent.js" data-clarity="xbl5293v1c" defer></script>
 </head>
 <body>
 <div class="app">
@@ -791,7 +785,7 @@ em{font-style:normal}
       </div>
       <div class="step" id="su-step2">
         <p class="stitle">Your contact details</p>
-        <p class="ssub">So we can activate your listing.</p>
+        <p class="ssub">So we can activate your listing. The email and phone you enter here will show on your public listing, so leave out anything you want kept private.</p>
         <div class="frow">
           <div class="fg"><label class="flbl">First name *</label><input class="finput" id="su-fname" type="text"><span class="errmsg" id="e-fname"></span></div>
           <div class="fg"><label class="flbl">Last name *</label><input class="finput" id="su-lname" type="text"><span class="errmsg" id="e-lname"></span></div>
@@ -820,6 +814,7 @@ em{font-style:normal}
           <div class="sd-row" style="border-bottom:none"><span class="sdk">Phone</span><span class="sdv" id="rv-phone">—</span></div>
         </div>
         <div class="info-note"><i class="ti ti-shield-check"></i><span>No credit card needed. We review every listing, then follow up to get you live.</span></div>
+        <p style="font-size:12px;color:#444;line-height:1.7;margin:10px 0">By submitting, you confirm you’re authorized to list this business and have the right to use its logo and photos, and you agree to our <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</p>
         <div id="rv-alert"></div>
         <div class="form-actions">
           <span class="btn btn-sec" onclick="goSuStep(2)"><i class="ti ti-arrow-left"></i> Back</span>
@@ -956,6 +951,7 @@ em{font-style:normal}
               <option value="Other">Other</option>
             </select><span class="errmsg" id="cfe-type"></span></div></div>
           <div class="frow full" style="margin-bottom:10px"><div class="fg"><label class="flbl">Message *</label><textarea class="fta" id="cf-message" placeholder="Tell us what's on your mind…" style="min-height:100px"></textarea><span class="errmsg" id="cfe-message"></span></div></div>
+          <p style="font-size:12px;color:#444;line-height:1.7;margin-bottom:10px">Your message is delivered to us by FormSubmit. See our <a href="/privacy.html" target="_blank">Privacy Policy</a>.</p>
           <div id="cf-alert"></div>
           <div class="form-actions"><span class="btn btn-pri" id="cf-submit-btn" onclick="submitContact()"><i class="ti ti-send"></i> Send message</span></div>
         </div>
@@ -973,7 +969,10 @@ em{font-style:normal}
 
   <!-- FOOTER -->
   <footer style="margin-top:4rem;padding:1.5rem 0;border-top:1px solid #DDD8CE;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-    <span style="font-size:11px;color:#555">© 2026 Shore Works Catalog · <a href="privacy.html" style="color:#555;text-decoration:underline">Privacy Policy</a> · <a href="terms.html" style="color:#555;text-decoration:underline">Terms &amp; Conditions</a></span>
+    <div style="font-size:12px;color:#16232d;line-height:1.7">
+      <p>© 2026 Shore Works Catalog · <a style="color:#16232d;text-decoration:underline" href="/faq.html">FAQ</a> · <a style="color:#16232d;text-decoration:underline" href="/privacy.html">Privacy Policy</a> · <a style="color:#16232d;text-decoration:underline" href="/terms.html">Terms &amp; Conditions</a> · <a style="color:#16232d;text-decoration:underline" href="/privacy.html#cookies" data-cookie-settings>Cookie settings</a></p>
+      <p style="max-width:900px;margin-top:6px">Listings are provided for general information. Hours, menus and prices can change, so please confirm with the business. Business names, logos and photos belong to their owners. AI recommendations can contain mistakes. Ordering, booking, map and social links lead to other companies’ sites, which have their own terms and privacy policies.</p>
+    </div>
   </footer>
 
 </div>

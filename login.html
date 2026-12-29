@@ -148,11 +148,17 @@ em{font-style:normal}
       <input type="password" id="up-pass" placeholder="At least 8 characters" autocomplete="new-password" onkeydown="if(event.key==='Enter')signUp()">
     </div>
     <button class="submit-btn" id="up-btn" onclick="signUp()">Create My Account</button>
-    <p class="hint" id="up-hint">By creating an account you agree to our community guidelines — keep it helpful and respectful.</p>
+    <p class="hint" id="up-hint">By creating an account you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>. Please keep the community helpful and respectful.</p>
     <div class="divider">or</div>
     <p class="hint">Already a member? <a href="#" onclick="switchTab('in');return false">Sign in →</a></p>
   </div>
 </div>
+
+<!-- Emails Shore Works when someone creates an account (Netlify form notification) -->
+<form name="new-account-alert" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="new-account-alert">
+  <input name="bot-field"><input name="name"><input name="business"><input name="email">
+</form>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -186,7 +192,7 @@ function selectPlan(plan) {
     hint.textContent = 'You\'ll be charged $19.99/month after entering your payment details on the next step.';
   } else {
     btn.textContent = 'Create My Account';
-    hint.textContent = 'By creating an account you agree to our community guidelines — keep it helpful and respectful.';
+    hint.innerHTML = 'By creating an account you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>. Please keep the community helpful and respectful.';
   }
 }
 
@@ -229,6 +235,12 @@ async function signUp() {
   });
   if (error) { setLoading('up-btn', false); err.textContent = error.message; err.classList.add('show'); return; }
 
+  // Supabase answers normally for an email that already has an account, with no identities; only alert for new ones
+  if (signUpData?.user?.identities?.length) {
+    fetch('/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ 'form-name': 'new-account-alert', name, business: biz, email }).toString() }).catch(() => {});
+  }
+
   if (selectedPlan === 'spotlight') {
     // Redirect to Square Payment Link for $19.99/mo recurring subscription
     const SQUARE_PAYMENT_LINK = 'SQUARE_LINK_HERE'; // replaced once payment link is created
@@ -258,5 +270,6 @@ async function forgotPw(e) {
   ok.classList.add('show');
 }
 </script>
+<p style="text-align:center;font-size:12px;color:#445;padding:24px 16px;width:100%"><a style="color:#445;text-decoration:underline" href="/faq.html">FAQ</a> · <a style="color:#445;text-decoration:underline" href="/privacy.html">Privacy Policy</a> · <a style="color:#445;text-decoration:underline" href="/terms.html">Terms &amp; Conditions</a></p>
 </body>
 </html>
