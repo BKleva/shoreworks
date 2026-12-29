@@ -110,8 +110,9 @@ em{font-style:normal}
     <div class="err-box" id="up-err"></div>
     <div class="ok-box" id="up-ok"></div>
 
-    <!-- Plan selector -->
-    <div class="plan-row">
+    <!-- Plan selector: hidden while the paid Spotlight plan (Square) is off. Remove the style below to bring it back,
+         and set SQUARE_PAYMENT_LINK in signUp() first. Accounts are created as free members meanwhile. -->
+    <div class="plan-row" style="display:none">
       <label class="plan-opt selected" id="plan-free-opt" onclick="selectPlan('free')">
         <input type="radio" name="plan" value="free" checked>
         <div class="plan-label">Community</div>
