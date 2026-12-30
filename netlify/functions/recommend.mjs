@@ -1,11 +1,13 @@
 // AI search for the catalog. Reads the live listings, asks Claude which ones fit the visitor's request and why,
 // and streams the picks back one per line (NDJSON) so they appear as they are written.
 //
-// Credentials: Netlify AI Gateway sets ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL automatically.
+// Credentials: Netlify AI Gateway sets ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL automatically (lib/ai-access.mjs covers the times it doesn't).
+// To use our own Anthropic account instead, set ANTHROPIC_API_KEY in Netlify.
 // Optional: RECOMMEND_MODEL and RECOMMEND_EFFORT to change the model and how hard it thinks, RECOMMEND_DAILY_LIMIT to change how many AI searches run per day.
 // Past the limit the page falls back to keyword matches, so a bot can't run up the bill.
 import Anthropic from '../lib/anthropic.mjs';
 import { getStore } from '../lib/blobs.mjs';
+import { aiOptions, geoOf, handOn, hops } from '../lib/ai-access.mjs';
 import { shoreNow, openStatus, townCoords, townInText, miles } from '../lib/local-facts.mjs';
 
 const MODEL = process.env.RECOMMEND_MODEL || 'claude-haiku-5-5';
@@ -83,15 +85,17 @@ HEADS_UP: one sentence, or none
 FOLLOW_UPS: first idea | second idea | third idea`;
 
 // Counts today's searches. Close enough under load; it only needs to stop runaway use.
-async function underDailyLimit(live) {
+// Counts a search towards today's limit. Returns false when it's used up, otherwise a function that takes the count back.
+async function countSearch(live) {
+  const key = `${live ? 'count' : 'draft'}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())}`;
   try {
     const store = getStore({ name: 'ai-search', consistency: 'strong' });
-    const key = `${live ? 'count' : 'draft'}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())}`;
-    const n = Number(await store.get(key)) || 0;
+    const read = async () => Number(await store.get(key)) || 0;
+    const n = await read();
     if (n >= DAILY_LIMIT) return false;
     await store.set(key, String(n + 1));
-  } catch (e) { console.error('daily count', e.message); }
-  return true;
+    return async () => { try { await store.set(key, String(Math.max(0, (await read()) - 1))); } catch (e) { console.error('daily count', e.message); } };
+  } catch (e) { console.error('daily count', e.message); return async () => {}; }
 }
 
 const json = (status, error) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });
@@ -202,18 +206,24 @@ export default async (req, context) => {
   try { if (!origin || new URL(origin).host !== new URL(req.url).host) return json(403, 'Not allowed'); } catch { return json(403, 'Not allowed'); }
 
   let body;
-  try { body = JSON.parse((await req.text()).slice(0, 8000)); } catch { return json(400, 'Invalid request'); }
+  const raw = (await req.text()).slice(0, 8000);
+  try { body = JSON.parse(raw); } catch { return json(400, 'Invalid request'); }
   const query = clean(body?.q, MAX_QUERY);
   if (query.length < 2) return json(400, 'Tell us what you are looking for.');
 
   const live = context?.deploy?.context === 'production';
-  if (!(await underDailyLimit(live))) { console.warn('daily AI search limit reached'); return json(429, 'Daily limit reached.'); }
+  // Draft deploys can pretend the first copies have no credentials, to test handing on.
+  const ai = !live && hops(req) < Number(body.drop || 0) ? null : aiOptions();
+  if (!ai) return handOn(req, raw, context);
+
+  const uncount = await countSearch(live);
+  if (!uncount) { console.warn('daily AI search limit reached'); return json(429, 'Daily limit reached.'); }
 
   let listings;
-  try { listings = await loadListings(); } catch (e) { console.error('listings', e.message); return json(502, 'Could not load the catalog.'); }
+  try { listings = await loadListings(); } catch (e) { console.error('listings', e.message); await uncount(); return json(502, 'Could not load the catalog.'); }
 
   const now = shoreNow();
-  const from = whereFrom(body, query, context);
+  const from = whereFrom(body, query, { geo: geoOf(req, context) });
   const facts = listings.map((e, i) => {
     const at = townCoords(e.town);
     return { id: e.id, spotlight: e.plan === 'spotlight', ref: `b${i + 1}`, open: openStatus(e.hours, now), miles: from && at ? Math.round(miles(from.coords, at)) : null };
@@ -236,7 +246,7 @@ export default async (req, context) => {
     'Write to the visitor as someone who knows these places. The word "listing" must not appear in your answer. Where a detail is missing, just write "Call to ask about" it.',
   ].filter(Boolean).join('\n\n');
 
-  const client = new Anthropic({ maxRetries: 1, timeout: 50_000 });
+  const client = new Anthropic({ ...ai, maxRetries: 1, timeout: 50_000 });
   // Draft deploys can compare models by sending one with the request.
   const model = (!live && clean(body.model, 40)) || MODEL;
   const effort = (!live && clean(body.effort, 10)) || EFFORT;
@@ -286,6 +296,7 @@ export default async (req, context) => {
           ...(live ? {} : { usage: msg.usage, model: msg.model }) });
       } catch (e) {
         console.error('recommend', e.status || '', e.message);
+        if (!introSent) await uncount(); // the visitor got nothing, so don't use up a search
         send({ type: 'error', ...(live ? {} : { why: String(e.message).slice(0, 200) }) });
       }
       try { controller.close(); } catch { /* already closed */ }
