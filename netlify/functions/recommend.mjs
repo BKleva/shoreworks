@@ -212,8 +212,9 @@ export default async (req, context) => {
   if (query.length < 2) return json(400, 'Tell us what you are looking for.');
 
   const live = context?.deploy?.context === 'production';
-  // Draft deploys can pretend the first copies have no credentials, to test handing on.
-  const ai = !live && hops(req) < Number(body.drop || 0) ? null : aiOptions();
+  // On draft deploys, typing [drop 2] in a search makes the first two copies act as if they have no credentials, to test handing on.
+  const drop = live ? 0 : Number(query.match(/\[drop (\d)\]/)?.[1] || 0);
+  const ai = hops(req) < drop ? null : aiOptions();
   if (!ai) return handOn(req, raw, context);
 
   const uncount = await countSearch(live);
