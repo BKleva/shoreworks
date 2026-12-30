@@ -214,7 +214,9 @@ export default async (req, context) => {
   const live = context?.deploy?.context === 'production';
   // On draft deploys, typing [drop 2] in a search makes the first two copies act as if they have no credentials, to test handing on.
   const drop = live ? 0 : Number(query.match(/\[drop (\d)\]/)?.[1] || 0);
-  const ai = hops(req) < drop ? null : aiOptions();
+  // [gateway] makes it act as if Netlify left out the ANTHROPIC_* settings.
+  const env = !live && query.includes('[gateway]') ? { ...process.env, ANTHROPIC_API_KEY: '' } : process.env;
+  const ai = hops(req) < drop ? null : aiOptions(env);
   if (!ai) return handOn(req, raw, context);
 
   const uncount = await countSearch(live);
