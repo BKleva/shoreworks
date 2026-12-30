@@ -4,10 +4,11 @@
 const HOP = 'x-sw-hop', GEO = 'x-sw-geo', MAX_HOPS = 4;
 
 // Options for new Anthropic(), or null when this copy has no credentials at all.
+// Netlify sometimes sets only its general NETLIFY_AI_GATEWAY_* pair and leaves out the ANTHROPIC_* one. Both lead to the same address.
 export function aiOptions(env = process.env) {
   if (env.ANTHROPIC_API_KEY) return {}; // set by Netlify's AI Gateway, or our own key
   const url = env.NETLIFY_AI_GATEWAY_BASE_URL || env.NETLIFY_AI_GATEWAY_URL;
-  return env.NETLIFY_AI_GATEWAY_KEY && url ? { apiKey: env.NETLIFY_AI_GATEWAY_KEY, baseURL: `${url.replace(/\/$/, '')}/anthropic` } : null;
+  return env.NETLIFY_AI_GATEWAY_KEY && url ? { apiKey: env.NETLIFY_AI_GATEWAY_KEY, baseURL: url.replace(/\/$/, '') } : null;
 }
 
 export const hops = (req) => Number(req.headers.get(HOP)) || 0;
