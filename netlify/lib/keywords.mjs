@@ -19,10 +19,10 @@ export function tidy(text) {
   return [...seen].join(', ');
 }
 
-export async function writeKeywords(b) {
+export async function writeKeywords(b, ai = {}) {
   const details = [['Name', b.bname, 120], ['Category', b.cat, 40], ['Service', b.service, 160], ['Town', b.town, 60], ['Description', b.description, 2000], ['Hours', b.hours, 160]]
     .map(([k, v, n]) => [k, clean(v, n)]).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
-  const client = new Anthropic({ maxRetries: 1, timeout: 20_000 });
+  const client = new Anthropic({ ...ai, maxRetries: 1, timeout: 20_000 });
   const msg = await client.messages.create({
     model: 'claude-haiku-5-5', max_tokens: 3000, output_config: { effort: 'low' }, system: SYSTEM,
     messages: [{ role: 'user', content: `<business>\n${details}\n</business>` }],
