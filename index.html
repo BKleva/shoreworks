@@ -588,12 +588,12 @@ em{font-style:normal}
 <div class="app">
   <nav class="nav">
     <div class="logo" onclick="showPage('dir')" ondblclick="return false" id="site-logo">Shore<em>works</em><span class="logo-sub">Catalog</span></div>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Menu" onclick="document.getElementById('main-nav-links').classList.toggle('open')"><i class="ti ti-menu-2"></i></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav-links" onclick="toggleMenu()"><i class="ti ti-menu-2"></i></button>
     <div class="nav-links" id="main-nav-links">
       <span class="nb" id="nav-dir" style="display:none" onclick="showPage('dir')">Directory</span>
       <span class="nb" id="nav-pricing" onclick="showPage('pricing')" style="display:none">Pricing</span>
       <span class="nb" id="nav-about" onclick="showPage('about')">About</span>
-      <span class="nb" id="nav-contact" onclick="showPage('contact')">Contact</span>
+      <span class="nb" id="nav-contact" onclick="document.getElementById('cf-back').style.display='none';showPage('contact')">Contact</span>
       <a href="/build-a-website.html" class="nb" style="text-decoration:none;color:#1A6B8A;border-color:#1A6B8A;font-weight:600">Build a Website</a>
       <span class="nb solid" id="nav-cta" onclick="startSignup('featured')">List Your Business</span>
       <a href="/login?next=/dashboard" class="nb" id="nav-signin" style="display:none;text-decoration:none;font-weight:600">Owner Sign In</a>
@@ -682,10 +682,10 @@ em{font-style:normal}
     <section id="ai-results" class="ai-res" aria-label="Recommendations" hidden></section>
     <div id="dir-spotlight"></div>
     <div id="dir-featured"></div>
-    <div id="dir-empty" style="display:none" class="empty-state">No businesses match your search. <span style="cursor:pointer;color:#1A6B8A" onclick="showPage('pricing')">Want to list yours?</span></div>
+    <div id="dir-empty" style="display:none" class="empty-state">No businesses match your search. <span style="cursor:pointer;color:#1A6B8A" onclick="startSignup('featured')">Want to list yours?</span></div>
   </div>
 
-  <!-- PRICING -->
+  <!-- PRICING: hidden for now, nothing links here. To bring it back, remove display:none from #nav-pricing and point "View plans" style buttons at showPage('pricing') -->
   <div id="page-pricing" class="page">
     <div class="pricing-hero">
       <span class="ph-eye">South Jersey's AI-Powered Local Business Catalog</span>
@@ -716,7 +716,7 @@ em{font-style:normal}
       </div>
       <div class="plan-card">
         <div><span class="ptb" style="background:#0D3D54;color:#4BB8B8">Spotlight</span><p class="pname">Spotlight Business</p><p class="pdesc">The premier position — unmissable hero card at the top of every search.</p></div>
-        <div class="pprice" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="pamount" style="font-size:28px" id="pr-spotlight">Free</span><span style="font-size:14px;font-weight:600;color:#0D3D54">for now, no card needed</span></div>
+        <div class="pprice" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="pamount" style="font-size:28px" id="pr-spotlight">$39.99</span><span style="font-size:14px;font-weight:600;color:#0D3D54">per month</span></div>
         <ul class="pfeats">
           <li><i class="ti ti-check"></i>Everything in Featured</li>
           <li><i class="ti ti-check"></i>Full Spotlight hero card</li>
@@ -726,7 +726,7 @@ em{font-style:normal}
           <li><i class="ti ti-check"></i>Dedicated account support</li>
           <li><i class="ti ti-check"></i>Advertising &amp; promotions</li>
         </ul>
-        <span class="pcta sec" onclick="startSignup('spotlight')">Get a free Spotlight</span>
+        <span class="pcta sec" onclick="startSignup('spotlight')">Contact us about Spotlight</span>
       </div>
     </div>
     <div style="background:#fff;border-radius:14px;border:1px solid #DDD8CE;padding:1.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
@@ -754,7 +754,7 @@ em{font-style:normal}
   <!-- SIGNUP -->
   <div id="page-signup" class="page">
     <div class="su-wrap">
-      <div class="su-back" onclick="showPage('pricing')"><i class="ti ti-arrow-left"></i> Back to pricing</div>
+      <div class="su-back" onclick="showPage('dir')"><i class="ti ti-arrow-left"></i> Back to directory</div>
       <div class="prog-bar"><div class="prog-s cur" id="ps1"></div><div class="prog-s" id="ps2"></div><div class="prog-s" id="ps3"></div></div>
       <div class="prog-lbls"><span class="plbl cur" id="pl1">Business info</span><span class="plbl" id="pl2">Contact</span><span class="plbl" id="pl3">Review</span></div>
       <div class="step active" id="su-step1">
@@ -768,7 +768,7 @@ em{font-style:normal}
           </div>
           <div class="plan-switch-btn" id="psb-spotlight" onclick="switchPlan('spotlight')">
             <span class="psb-name">Spotlight</span>
-            <span class="psb-price" id="psb-spotlight-price">Free for now</span>
+            <span class="psb-price" id="psb-spotlight-price">$39.99/mo · Contact us</span>
           </div>
         </div>
         <div id="su-planbar"></div>
@@ -935,7 +935,7 @@ em{font-style:normal}
       <h2>Ready to get your business on Shore Works?</h2>
       <p>Join the catalog that South Jersey's best businesses call home.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <span class="btn btn-pri" style="background:#4BB8B8;border-color:#4BB8B8;color:#0D3D54" onclick="showPage('pricing')">View plans</span>
+        <span class="btn btn-pri" style="background:#4BB8B8;border-color:#4BB8B8;color:#0D3D54" onclick="startSignup('featured')">List your business</span>
         <span class="btn btn-sec" style="border-color:#4BB8B8;color:#4BB8B8;background:rgba(75,184,184,.08)" onclick="showPage('contact')">Get in touch</span>
       </div>
     </div>
@@ -963,6 +963,7 @@ em{font-style:normal}
       </div>
       <div class="contact-form-card">
         <div id="cf-form-wrap">
+          <div class="su-back" id="cf-back" style="display:none" onclick="showPage('signup')"><i class="ti ti-arrow-left"></i> Back to my free listing</div>
           <h3>Send us a message</h3>
           <p>Tell us a bit about yourself and what you have in mind — we'll get back to you within one business day.</p>
           <div class="frow">
@@ -975,6 +976,7 @@ em{font-style:normal}
             <select class="fsel" id="cf-type">
               <option value="">Select…</option>
               <option value="Partnership">Partnership opportunity</option>
+              <option value="Spotlight">Spotlight listing ($39.99/mo)</option>
               <option value="Listing">Listing my business</option>
               <option value="General">General question</option>
               <option value="Other">Other</option>
@@ -1041,7 +1043,7 @@ const sb            = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const PRICES = {
   local:    { m: 0,     a: 0     },
   featured: { m: 0,     a: 0     },
-  spotlight:{ m: 0,     a: 0     }  // free for now; was 19.99
+  spotlight:{ m: 39.99, a: 39.99 }  // set up through the contact form, not the signup form
 };
 const PNAMES = {
   local:    'Local Listing',
@@ -1132,6 +1134,17 @@ async function loadDB() {
 // ============================================================
 // NAVIGATION
 // ============================================================
+function toggleMenu(open) {
+  const links = document.getElementById('main-nav-links');
+  document.getElementById('nav-toggle').setAttribute('aria-expanded', String(links.classList.toggle('open', open)));
+}
+// The phone menu closes as soon as an option is tapped, on a tap anywhere else, on Escape, and when coming back to this page
+document.addEventListener('click', e => {
+  if (e.target.closest('#main-nav-links .nb') || !e.target.closest('#main-nav-links, #nav-toggle')) toggleMenu(false);
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+window.addEventListener('pageshow', () => toggleMenu(false));
+
 function showPage(p) {
   if (p !== 'detail') history.replaceState(null, '', location.pathname);
   window.scrollTo(0, 0);
@@ -1860,7 +1873,24 @@ function updatePlanUI(plan) {
   document.getElementById('su-planbar').innerHTML = '';
 }
 
+// Spotlight is arranged by message. Carries over anything already typed into the listing form.
+function contactSpotlight() {
+  const v = id => document.getElementById(id).value.trim();
+  const set = (id, val) => { const el = document.getElementById(id); if (val && !el.value.trim()) el.value = val; };
+  ['fname','lname','email','phone'].forEach(k => set('cf-' + k, v('su-' + k)));
+  document.getElementById('cf-type').value = 'Spotlight';
+  set('cf-message', `I'd like a Spotlight listing ($39.99/mo)${v('su-bname') ? ' for ' + v('su-bname') : ''}.`);
+  document.getElementById('cf-back').style.display = document.getElementById('page-signup').classList.contains('active') ? '' : 'none';
+  document.getElementById('cf-form-wrap').style.display = '';
+  document.getElementById('cf-success').style.display = 'none';
+  const btn = document.getElementById('cf-submit-btn');
+  btn.innerHTML = '<i class="ti ti-send"></i> Send message'; btn.style.pointerEvents = '';
+  showPage('contact');
+  if (innerWidth <= 900) document.querySelector('.contact-form-card').scrollIntoView();
+}
+
 function switchPlan(plan) {
+  if (plan === 'spotlight') return contactSpotlight();
   updatePlanUI(plan);
 }
 
@@ -1877,6 +1907,7 @@ async function prepareKeywords() {
 }
 
 async function startSignup(plan) {
+  if (plan === 'spotlight') return contactSpotlight();
 
   // Require sign-in before listing
   const { data: { session } } = await sb.auth.getSession();
@@ -1900,8 +1931,6 @@ async function startSignup(plan) {
   const switcher = document.getElementById('su-plan-switcher');
   if (switcher) switcher.style.display = 'grid';
   updatePlanUI(plan);
-  const back = document.querySelector('.su-back');
-  if (back) { back.onclick = () => showPage('pricing'); back.innerHTML = `<i class="ti ti-arrow-left"></i> Back to pricing`; }
   goSuStep(1);
   showPage('signup');
 }
